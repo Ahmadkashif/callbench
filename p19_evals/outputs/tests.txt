@@ -9,4 +9,4 @@ XFAIL p19_evals/tests/test_results.py::test_the_owner_has_labelled_the_calibrati
 XFAIL p19_evals/tests/test_results.py::test_the_speech_to_speech_model_starts_within_the_specs_time - LFM3-Audio on this CPU: about 3.1 s to the first sound of a one-sentence request
 XFAIL p19_evals/tests/test_results.py::test_a_slow_tool_shows_up_in_the_wait_of_the_call_that_uses_it - the harness times the first sound, and P18's 'One moment' comes after 0.9 s. The 8.8 s of silence behind it are not seen
 XFAIL p19_evals/tests/test_results.py::test_95_of_100_calls_have_a_full_scorecard - the harness spoiled 5 calls, and in 4 more the judge contradicted itself: 91 of 100 are complete
-168 passed, 7 xfailed in 5.85s
+168 passed, 7 xfailed in 5.98s

@@ -96,7 +96,7 @@ From this folder:
 
 `./vl` runs the shared environment of the study-track workspace on 8 of the 16 cores at low priority. The typed and spoken calls need P18 and its models beside this folder. The unit tests need only the packages in `.github/workflows/smoke.yml`. Missed targets are strict xfail tests in `tests/test_results.py`, each with its reason.
 
-The workflows have not yet been run on GitHub.
+`smoke.yml` runs the unit tests on GitHub at each push. Its first run failed: a package was missing from its list, and the write guard relied on a folder link that only exists on my machine. `nightly.yml`, the full suite, has never been run there.
 
 ## For the owner
 

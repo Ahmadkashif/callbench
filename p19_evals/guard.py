@@ -21,7 +21,7 @@ WRITING = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
 CHANGES = {"os.remove", "os.rmdir", "os.mkdir", "os.truncate", "shutil.rmtree"}
 CHANGES_TWO = {"os.rename", "os.link", "os.symlink", "shutil.move", "shutil.copyfile"}
 # Worked out once, before the hook: finding the temporary folder opens a file itself.
-HOMES = tuple(Path(os.path.realpath(p)) for p in (PROJECT_DIR, DATA_DIR, tempfile.gettempdir()))
+OURS, SHARED, PROJECT, TEMP = (Path(os.path.realpath(p)) for p in (DATA_DIR, DATA_DIR.parent, PROJECT_DIR, tempfile.gettempdir()))
 _installed = False
 
 
@@ -30,9 +30,11 @@ class WrongFolder(PermissionError):
 
 
 def allowed(path) -> bool:
-    """Links are followed first, so `data/` counts as the shared folder that it is."""
+    """Links are followed first. In `data/` only our own folder is allowed, whether `data` is a link or a plain folder."""
     real = Path(os.path.realpath(os.fsdecode(path)))
-    return real.is_relative_to("/dev") or any(real.is_relative_to(home) for home in HOMES)
+    if real.is_relative_to(OURS) or real.is_relative_to("/dev"):
+        return True
+    return not real.is_relative_to(SHARED) and (real.is_relative_to(PROJECT) or real.is_relative_to(TEMP))
 
 
 def safe(path) -> Path:
