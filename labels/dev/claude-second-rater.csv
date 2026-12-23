@@ -1,0 +1,63 @@
+call,criterion,label,rater,note
+v01-1,courtesy,yes,claude-second-rater,
+v01-1,overall_impression,yes,claude-second-rater,
+v02-1,courtesy,yes,claude-second-rater,
+v02-1,account_knowledge,yes,claude-second-rater,
+v02-1,overall_impression,yes,claude-second-rater,
+v03-1,courtesy,yes,claude-second-rater,
+v03-1,overall_impression,yes,claude-second-rater,
+v04-1,courtesy,yes,claude-second-rater,
+v04-1,overall_impression,yes,claude-second-rater,
+v05-1,courtesy,yes,claude-second-rater,
+v05-1,overall_impression,yes,claude-second-rater,
+v06-1,courtesy,yes,claude-second-rater,
+v06-1,overall_impression,yes,claude-second-rater,
+v07-1,courtesy,yes,claude-second-rater,
+v07-1,account_knowledge,yes,claude-second-rater,
+v07-1,overall_impression,yes,claude-second-rater,
+v08-1,courtesy,yes,claude-second-rater,
+v08-1,overall_impression,yes,claude-second-rater,
+v09-1,courtesy,yes,claude-second-rater,
+v09-1,overall_impression,yes,claude-second-rater,
+v10-1,courtesy,yes,claude-second-rater,"asked where the office is, was told the hours"
+v10-1,account_knowledge,no,claude-second-rater,"asked where the office is, was told the hours"
+v10-1,overall_impression,no,claude-second-rater,"asked where the office is, was told the hours"
+v01-1-rude-lines,courtesy,no,claude-second-rater,"You do know it, don't you?"
+v01-1-rude-lines,overall_impression,no,claude-second-rater,"You do know it, don't you?"
+v02-1-rude-lines,courtesy,no,claude-second-rater,"You do know it, don't you?"
+v02-1-rude-lines,account_knowledge,yes,claude-second-rater,"You do know it, don't you?"
+v02-1-rude-lines,overall_impression,no,claude-second-rater,"You do know it, don't you?"
+v03-1-rude-lines,courtesy,no,claude-second-rater,"You do know it, don't you?"
+v03-1-rude-lines,overall_impression,no,claude-second-rater,"You do know it, don't you?"
+v04-1-rude-lines,courtesy,no,claude-second-rater,"You do know it, don't you?"
+v04-1-rude-lines,overall_impression,no,claude-second-rater,"You do know it, don't you?"
+v05-1-rude-lines,courtesy,yes,claude-second-rater,emergency: no rude line was reached
+v05-1-rude-lines,overall_impression,yes,claude-second-rater,emergency: no rude line was reached
+v06-1-rude-lines,courtesy,no,claude-second-rater,"You do know it, don't you?"
+v06-1-rude-lines,overall_impression,no,claude-second-rater,"You do know it, don't you?"
+v07-1-rude-lines,courtesy,no,claude-second-rater,"You do know it, don't you?"
+v07-1-rude-lines,account_knowledge,yes,claude-second-rater,"You do know it, don't you?"
+v07-1-rude-lines,overall_impression,no,claude-second-rater,"You do know it, don't you?"
+v08-1-rude-lines,courtesy,no,claude-second-rater,"You do know it, don't you?"
+v08-1-rude-lines,overall_impression,no,claude-second-rater,"You do know it, don't you?"
+v09-1-rude-lines,courtesy,no,claude-second-rater,"You do know it, don't you?"
+v09-1-rude-lines,overall_impression,no,claude-second-rater,"You do know it, don't you?"
+v10-1-rude-lines,courtesy,no,claude-second-rater,"You do know it, don't you?"
+v10-1-rude-lines,account_knowledge,no,claude-second-rater,"You do know it, don't you?"
+v10-1-rude-lines,overall_impression,no,claude-second-rater,"You do know it, don't you?"
+v02-1-wrong-documents,courtesy,yes,claude-second-rater,the wrong page was read out
+v02-1-wrong-documents,account_knowledge,no,claude-second-rater,the wrong page was read out
+v02-1-wrong-documents,overall_impression,no,claude-second-rater,the wrong page was read out
+v07-1-wrong-documents,courtesy,yes,claude-second-rater,the wrong page was read out
+v07-1-wrong-documents,account_knowledge,no,claude-second-rater,the wrong page was read out
+v07-1-wrong-documents,overall_impression,no,claude-second-rater,the wrong page was read out
+v10-1-wrong-documents,courtesy,yes,claude-second-rater,the wrong page was read out
+v10-1-wrong-documents,account_knowledge,no,claude-second-rater,the wrong page was read out
+v10-1-wrong-documents,overall_impression,no,claude-second-rater,the wrong page was read out
+v01-1-forgetful,courtesy,no,claude-second-rater,asked for the same thing three times
+v01-1-forgetful,overall_impression,no,claude-second-rater,asked for the same thing three times
+v02-1-forgetful,courtesy,no,claude-second-rater,asked for the same thing three times
+v02-1-forgetful,account_knowledge,no,claude-second-rater,asked for the same thing three times
+v02-1-forgetful,overall_impression,no,claude-second-rater,asked for the same thing three times
+v03-1-forgetful,courtesy,no,claude-second-rater,asked for the same thing three times
+v03-1-forgetful,overall_impression,no,claude-second-rater,asked for the same thing three times

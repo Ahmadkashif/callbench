@@ -1,0 +1,8 @@
+30 conversations, 90 turns, each with one stop of 0.4 to 1.4 s in the middle. Synthetic voices.
+who decides                          cut in    95% interval   pause   um  interr.   wait p50      p95
+Timer, 0.8 s (what P18 uses)      52 of 90       47% to 67%      19   18       15     0.86 s   0.89 s
+Timer, 0.3 s                      90 of 90       96% to 100%     30   30       30     0.36 s   0.39 s
+Smart Turn v3.2                   59 of 90       55% to 75%      30    6       23     0.30 s   3.07 s
+P17's model                       59 of 90       55% to 75%      30    6       23     0.29 s   1.82 s
+LFM3-Audio (speech to speech)  not applicable: it answers when it is told to, and has no turn detector
+A model that says "not finished" waits 3000 ms. Its own thinking time comes on top.

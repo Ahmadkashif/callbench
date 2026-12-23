@@ -1,0 +1,26 @@
+{
+  "read_on": "2026-12-23",
+  "note": "List prices in US dollars, pay as you go, read on each maker's own page. No bill was paid and no service was called.",
+  "speech_to_speech": {
+    "OpenAI gpt-realtime-2.1": {
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "tokens_from": "https://developers.openai.com/api/docs/guides/voice-latency-cost?voice-api=realtime",
+      "audio_in_per_m": 32.0, "audio_out_per_m": 64.0, "audio_cached_per_m": 0.40, "text_in_per_m": 4.0, "text_cached_per_m": 0.40,
+      "tokens_per_s_in": 10, "tokens_per_s_out": 20
+    },
+    "Google gemini-live-1": {
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "tokens_from": "the same page: 25 tokens per second of audio, stated for the live translation model and assumed here",
+      "audio_in_per_m": 3.0, "audio_out_per_m": 12.0, "audio_cached_per_m": 0.15, "text_in_per_m": 0.75, "text_cached_per_m": 0.0375,
+      "tokens_per_s_in": 25, "tokens_per_s_out": 25
+    }
+  },
+  "cascade": {
+    "speech_to_text": {"name": "Deepgram Flux English", "per_min": 0.0065, "source": "https://deepgram.com/pricing"},
+    "text_to_speech": {"name": "Deepgram Aura-2", "per_1k_characters": 0.030, "source": "https://deepgram.com/pricing"},
+    "models": {
+      "gpt-6-luna": {"in_per_m": 0.10, "cached_per_m": 0.01, "out_per_m": 0.50, "source": "https://developers.openai.com/api/docs/pricing"},
+      "gpt-6.2-sol": {"in_per_m": 2.00, "cached_per_m": 0.10, "out_per_m": 10.00, "source": "https://developers.openai.com/api/docs/pricing"}
+    }
+  }
+}

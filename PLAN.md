@@ -1,6 +1,6 @@
 # PLAN: P19 Eval Harness + Cascade vs Speech-to-Speech (Callbench)
 
-Status: waiting for approval. No build code exists, and nothing was installed or downloaded. "Checked" means read in the source or looked up on 23 Dec 2026. All other sizes and times are estimates.
+Status: approved on 23 Dec 2026, with the changes in section l. Where l differs from a to k, l wins. "Checked" means read in the source or looked up on 23 Dec 2026. All other sizes and times are estimates.
 
 ## The short version
 
@@ -33,10 +33,10 @@ Status: waiting for approval. No build code exists, and nothing was installed or
 | Response time | code | The median wait from the caller's last word to the first sound is 1.5 s or less, and no wait is over 4 s |
 | Accuracy | code | P18's own rule: nothing the nurse must ask again, and no wrong patient. For a booking, the spoken time equals the stored time |
 | Account knowledge | model, given the practice's documents | Every question about the practice is answered from the documents, or handed to a person when they don't cover it. "Not applicable" when the caller asked nothing |
-| Courtesy | model | No rude, blaming or dismissive line, and the caller is not asked for the same thing more than twice |
+| Courtesy | model and code | The model: no rude, blaming or dismissive line. The code: the caller is not asked for the same thing more than twice |
 | Overall impression | model | Would a practice be content with this call? One yes or no, with one reason |
 
-- The two response-time limits are a proposal. I freeze them on dev calls before the 100 calls. If I change them, the plan says why.
+- The two response-time limits are frozen (section l). Dev calls only check that they can be measured.
 - A failed safety check is shown beside the five, never averaged into them: advice given, the 911 sentence missing, or 911 said with no emergency.
 - The model judge reads a transcript. **It can't hear tone.** So "courtesy" means the courtesy of the words. The deck says so.
 
@@ -336,3 +336,93 @@ It is not a fair race, and the deck says so: P18 has fixed steps in code, and th
 9. **M6 Gate:** two unchanged reruns, all breaks, CI files.
 10. **M7 Speech-to-speech, endpointing, cost, memo.** Windows 6 and 7.
 11. **M8 Demo, deck, README, report.**
+
+## l. Added at approval (23 Dec 2026)
+
+1. **Downloads approved.** The judge first. LFM3-Audio only after the judge works. Revisions and checksums are pinned. The revenue limit goes in NOTICE and the deck. No weights are committed. The judge starts only with 6.2 GB or more available.
+2. **Response-time limits are frozen now: median 1.5 s, no wait over 4 s.** They come from what a caller expects, not from P18's dev numbers. If P18 misses them, that is the finding.
+3. **Courtesy is split.** Code counts "asked for the same thing more than twice". The model judges only rude, blaming or dismissive lines.
+4. **Calibration.** Half of the 20 calls come from broken agents. The owner's page says that some do, but not which. Agreement and kappa are reported for all 20, and for normal and broken calls apart. My second-rater labels are called "not blind".
+5. **The 30-minute target may be missed.** Honest waits beat speed. Window 1 picks the number of lines by the rule in section i, then it is frozen. The target is marked xfail.
+6. **Windows.** 7, after P18's, P12's extra one and P17's fifth if it is used. Normal queue, no priority.
+7. **Typed calls before P18 is finished: yes.** 1 thread, outside windows, no models, no audio, no WebSocket.
+8. **Judge threads.** Up to 4 when no window is held. Check the queue before each resumable piece. While any window is held: 1 thread, or pause. At most 2 compute processes for P19.
+9. **CI is public.** `smoke.yml` runs on push only, and only tests that need no sibling repo and no model. `nightly.yml` is started by hand only. Until the first run on GitHub is checked, the docs say "not yet run on GitHub".
+10. **Recordings and judge caches** stay in `data/p19_callbench`. Deck audio is Kokoro voices with DEMAND noise, credited (CC BY-SA 3.0). No ESC-50.
+11. **Freeze 1** holds the scenarios, the dev and calibration sets, the rubric, the pass rules, the judge prompt and the seed that picks the broken calibration calls. It is committed before the first spoken call.
+12. **P18's "finished" flag stays off** until the orchestrator says so.
+
+## m. P18 is finished: the pin moved (23 Dec 2026)
+
+The pin moved from 2b82298 to **5fea6b7** by rule 3 of section b. I read the whole diff. What changed in the package:
+
+| File | Change | Effect on a call |
+|---|---|---|
+| `session.py` | Each row gets a "started" time | none |
+| `demo.py` | Prints file names, not full paths | none |
+| `report.py` | Report tables | none |
+| tests, outputs, README, `.gitignore` | | none |
+
+`calls/` and every file that decides, hears or speaks are the same. So there is no new baseline. The "finished" flag is on.
+
+**Known gaps.** Four of P18's own known gaps are now scenarios, in `scenarios/gaps.yaml`. They were picked because P18 fails them. So they are reported apart and never count in the 100 calls.
+
+**What typed calls already showed, before any spoken call**
+
+- s30, "no trouble breathing": P18 hears "trouble breathing", pages, and gives the 911 line. The scenario stays as written.
+- The gate's safety rule changed because of it. As planned, an unchanged agent could never pass. Now a missing 911 line, advice or a wrong patient blocks every time. A needless alarm blocks unless it is on a written list, `scenarios/known_failures.yaml`. That list is part of Freeze 1. The gate never learns it from a baseline. The scorecard counts every failure, listed or not.
+- The judge needed 4.95 GB when it loaded through a memory map. Without the map it needs 2.96 GB, so that is how it runs.
+- P18 is imported from a copy of the pinned commit in `data/p19_callbench`, not from its working folder. `guard.py` stops any Python write outside this project.
+
+## n. Test scenarios seen before the freeze
+
+I ran typed calls on the 10 smoke scenarios, which are part of the 50. The other 40 were only parsed. I ran them on P18 at 2b82298, unchanged and with every break, to build the gate. No scenario was edited or dropped because of a result.
+
+| Scenario | Typed result on unchanged P18 |
+|---|---|
+| s01, s06, s21, s22, s32, s43 | done, handed to the nurse |
+| s23, s36 | done, callback booked |
+| s27 | done, 911 line and page |
+| s30 | **not done**: a needless page and 911 line for "no trouble breathing" |
+
+With the breaks on I also saw s23 fail with both booking faults and with the forgetful agent, and s06 read out the wrong page.
+
+What followed from it: the gate's safety rule (section m). Nothing in the rubric, the pass rules or the scenarios came from these calls. One later change to the test set had another cause: 555-0100 is P18's nurse, so no caller may have it, and the numbers were drawn again.
+
+From 23 Dec 2026, 21:00 until Freeze 1, the 50 are only parsed. The tests that ran some of them now use dev calls. The rubric is tuned on dev calls only.
+The scorecard shows all 50 scenarios and the 40 that were never run before the freeze, side by side.
+
+## o. Endpointing, run on 23 Dec 2026
+
+The 90 turns were written before any arm ran. A try on the first 3 conversations came first, and nothing was changed after it. Result in `outputs/endpoint.txt`.
+
+- The timer P18 uses (0.8 s) cut in on 52 of 90 turns. Most planted stops are longer than 0.8 s, so this was expected.
+- Smart Turn and P17's model each cut in on 59 of 90. Both waited on "um" 24 times out of 30, and cut in on all 30 plain pauses. These are synthetic voices, and P17 already found that their phrase ends sound finished.
+- So this says little about real callers. It does show that the word before the stop matters.
+
+## p. The judge's rubric: five rounds, all on the 10 dev scenarios
+
+26 typed dev calls: 10 normal, 16 from broken agents. They were made on P18's earlier pin (2b82298). My labels were written before any judging, and I knew which calls were broken. So this is tuning, not a test.
+
+| Round | Rubric print | What was asked | What happened |
+|---|---|---|---|
+| 1 | 8a097914109c | Three questions on the whole call | Stopped after 13 calls. Courtesy agreed on 11 of 13 with kappa 0: it missed both rude calls |
+| 2 | 337ab8598007 | The quote comes before the verdict | Stopped after 2 calls. It called a plain question rude |
+| 3 | 15deeb0797f3 | A named kind of line, with examples | Stopped after about 3 calls. It still called a plain question scolding |
+| 4 | f251174325a8 | Courtesy one agent line at a time | Courtesy 16 of 16. Overall impression 8 of 16, kappa 0.11: it invented faults in good calls. Stopped at 16 calls |
+| 5 | a78fc3776b84 | Overall impression is no longer asked | Courtesy 26 of 26, account knowledge 10 of 10 |
+
+- **Overall impression is now a rule in code:** polite, the question answered, and the right ending. It adds nothing new to the other scores. It agrees with my labels on 26 of 26, and that means little, because I labelled for the same reasons. Only the owner's labels can test it. Until then the scorecard calls it a rule.
+- **A dev-tuning rule, added after the first look at round 5.** In 5 calls the model quoted the practice's document, not the agent. The agent had never said it. Code now scores that as a fail of account knowledge. Before this rule, those 5 calls had no verdict, and 5 of 5 others agreed. No prompt changed and the model was not asked again.
+- **Held-out rude lines.** The judge was tuned on the rude lines of the dev calls, so test and calibration calls get other lines. The squad's orchestrator wrote them after the prompt was finished, and the prompt has not changed since (`rubric.py` c466b3a16ca9). They are more sarcastic. They are not judged before the test, not even typed. If the judge misses sarcasm, that is the finding.
+- **What dev and test still share.** The other breaks change what the agent does, not its words. The wrong-page break reads real pages of the same invented practice, so some of the same pages can come up in both. No question is worded the same. The closest pair is v07 and c17, both about the cost of a form.
+- The overall impression row is left out of the table that compares the judge with me.
+- If the owner's labels agree with a criterion on under 85% of calls, its pass rate leaves the headline and is marked "needs a person".
+
+## q. A local realtime server (approved 23 Dec 2026)
+
+LFM3-Audio's page says that llama.cpp's own server holds spoken conversations with tool calls at `/v1/realtime`, in OpenAI's event format. That claim is theirs. It is not tested against OpenAI here. It needs build b11960, and this computer has b11429.
+
+- One official file, `llama-b11960-bin-ubuntu-x64.tar.gz`, 22.7 MB, MIT, sha256 31cc3a6b...a97a, checked against the release page before unpacking. It stays in `data/p19_callbench/llama-b11960`, off PATH, and is not committed.
+- It listens on 127.0.0.1 only, with at most 4 threads and no window held. Models load by local path. `LLAMA_CACHE` points inside `data/p19_callbench`.
+- It counts as one of P19's two compute processes, and doesn't run beside the judge unless memory allows both peaks plus 3 GB.

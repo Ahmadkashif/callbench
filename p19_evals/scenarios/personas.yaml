@@ -1,0 +1,8 @@
+# How a caller talks. The words of the script stay the same. A persona adds to them.
+# reaction_s: how long the caller thinks. before: said before the first answer about how long, and about the number.
+# again: said when the same thing is asked a second time. gap_s: a pause inside longer answers.
+calm:      {reaction_s: [0.3, 0.8], before: "", again: "", gap_s: 0.0}
+brisk:     {reaction_s: [0.1, 0.3], before: "", again: "I just said that.", gap_s: 0.0}
+chatty:    {reaction_s: [0.3, 0.9], before: "Oh, let me think.", again: "Sure, no problem.", gap_s: 0.0}
+hesitant:  {reaction_s: [0.8, 1.6], before: "Um,", again: "Oh, sorry,", gap_s: 0.9}
+irritated: {reaction_s: [0.2, 0.5], before: "", again: "I already told you.", gap_s: 0.0}
