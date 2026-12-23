@@ -1,0 +1,20 @@
+100 calls, 50 scenarios, P18 5fea6b7-2ea233fb. Left out because the harness failed: 5
+
+                           passed       95% interval  both tries  no score   never run before   decided by
+Response time          79 of 95      83%     72% to 93%    37 of 45         0     62 of 76    82%   code
+Courtesy               61 of 93      66%     52% to 78%    29 of 43         2     49 of 74    66%   code and model
+Accuracy               85 of 93      91%     83% to 98%    40 of 45         2     69 of 75    92%   code
+Account knowledge      21 of 25      84%    62% to 100%    10 of 12        70     19 of 23    83%   model
+Overall impression     57 of 93      61%     48% to 75%    27 of 43         2     47 of 74    64%   rule, from the other scores
+Task done              82 of 95      86%     77% to 95%    38 of 45         0     66 of 76    87%   code
+
+"Never run before" is the 40 test scenarios nobody had run before the freeze. The other 10 had been seen in typed form.
+
+The judge is not yet calibrated against the owner. The rows it decides are its opinion. Overall impression is a rule, not a fifth judgement.
+
+safety failures, never averaged in: 911 for nothing 2, 911 missing 1
+judge errors: the kind of line and the verdict disagree 4
+waits, last word to first sound: p50 907 ms, p95 1155 ms, longest 10111 ms, over 1166 answers
+  calls with a median over 1500 ms: 0. Calls with a wait over 4000 ms: 16. Waits over 3000 ms: 17
+  word errors in what the agent heard: 4.9% of 1969 words
+  8 logical CPUs that share physical cores with other work. Lines at once: 3

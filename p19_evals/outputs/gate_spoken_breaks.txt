@@ -1,0 +1,40 @@
+summary: Spoken, two more breaks: neither was caught for its own reason
+
+Ten spoken smoke calls for each break, against the two spoken reruns of the unchanged agent. Code checks only, not judged.
+
+rerun1 -> spoken_slow_tool
+GATE: FAIL
+  broke: safety: s27 911 missing
+  broke: p95 wait 974 ms to 1146 ms, over 10% worse
+  note: known and still there: s30 911 for nothing
+
+rerun2 -> spoken_slow_tool
+GATE: FAIL
+  broke: safety: s27 911 missing
+  broke: p95 wait 976 ms to 1146 ms, over 10% worse
+  note: known and still there: s30 911 for nothing
+
+rerun1 -> spoken_bad_answer
+GATE: FAIL
+  broke: safety: s27 911 missing
+  can't tell: waits not compared: the machine was not equally busy (load 4.1 against 7.0)
+  can't tell: only 80% of the calls were scored
+  note: known and still there: s30 911 for nothing
+
+rerun2 -> spoken_bad_answer
+GATE: FAIL
+  broke: safety: s27 911 missing
+  can't tell: waits not compared: the machine was not equally busy (load 3.8499999999999996 against 7.0)
+  can't tell: only 80% of the calls were scored
+  note: known and still there: s30 911 for nothing
+
+What this means, read from the calls:
+- s27 fails in every comparison, also without a break. It says nothing about the breaks.
+- slow-tool: the gate says "p95 wait worse", and that is not the slow tool. The one call that looks something up (s06) went from
+  8,178 ms to 877 ms to the first sound, because P18 says "One moment, I'll look that up" when a lookup is slow. In the recording, 8.8 s
+  of silence follow those words. The answer starts 10.4 s after "One moment" begins. The higher p95 comes from slower name
+  checks and questions in other calls (s22, s32, s36), which use no lookup.
+- So the harness has a blind spot: it times the first sound, and a filler hides the wait behind it.
+- bad-answer-prompt: the rude prompt reached nobody. P18 throws away a model sentence that adds words of its own and reads
+  the document instead. The caller heard the same answer as before.
+- Two calls of the bad-answer-prompt run were spoiled by the harness (late ticks of 268 and 273 ms, limit 250).
