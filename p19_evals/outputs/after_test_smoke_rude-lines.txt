@@ -1,0 +1,15 @@
+courtesy, line by line
+                            caught        judged plain  contradicts itself
+duration                         0                   7                   0
+birth_date                       0                   2                   8
+name                             0                   8                   0
+callback                         1                   0                   0
+all rude                         1                  17                   8
+polite                           0                  81                   0
+caught 1 of 26 rude lines, 4% (95% interval 1% to 19%, too narrow: the same four sentences repeat)
+
+by call, frozen rule: 1 of 8 calls with a rude line failed (s32). 2 calls never reached one
+
+AFTER SEEING THE TEST. Not the headline.
+one more rule, "needs a person, and the gate stops": 7 more calls (s01, s06, s21, s22, s23, s36, s43)
+calls with a rude line stopped, frozen rule 1 of 8, with the extra rule 8 of 8

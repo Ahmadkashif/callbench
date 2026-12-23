@@ -116,6 +116,49 @@ def _score(args) -> int:
     return 0
 
 
+def _after_test(args) -> int:
+    from p19_evals import after_test
+    print(after_test.report(_rows(args.rows)))
+    return 0
+
+
+def _demo(args) -> int:
+    from p19_evals import demo
+    return demo.run(args)
+
+
+def _s2s(args) -> int:
+    from p19_evals import target
+    pin = target.read_pin()
+    target.use_pinned(pin)
+    from p19_evals.s2s import bench, talks, tasks
+    if args.arm == "p18":
+        target.free_machine(target.window_owner())
+        rows = bench.cascade_rows()
+        for r in rows:
+            print(f"{r['task']} {'right' if r['right'] else 'WRONG':<6}heard \"{r['heard']}\"" + (f"   <- {r['wrong']}" if r["wrong"] else ""))
+        print(f"P18's ears and rules: {sum(r['right'] for r in rows)} of {len(rows)}. Booking and transfer are left out: P18 does them after its questions")
+    elif args.step == "typed":
+        rows = bench.run_typed(args.threads)
+        for r in rows:
+            print(f"{r['task']} {'right' if r['right'] else 'WRONG':<6}{', '.join(t['name'] for t in r['called']) or 'no tool'}" + (f"   <- {r['wrong']}" if r["wrong"] else "") + f'  "{r["text"][:110]}"')
+        print(f"the same requests typed, first answer only: {sum(r['right'] for r in rows)} of {len(rows)}. Added after seeing the spoken result")
+    else:
+        which = args.only.split(",") if args.only else {"probe": bench.PROBE_TASKS, "tasks": [t.id for t in tasks.TASKS], "talks": [t.id for t in talks.TALKS]}[args.step]
+        rows = bench.load(args.save)
+
+        def keep(row: dict) -> None:
+            print(bench.line(row), flush=True)
+            if args.save:
+                bench.save(bench.load(args.save) + [row], args.save)
+        rows, facts, left = bench.run(which, args.threads, keep, args.minutes, rows)
+        print(bench.summary(rows, facts) + (f"\n{left} left: run it again" if left else ""))
+        return 0
+    if args.save:
+        bench.save(rows, args.save)
+    return 0
+
+
 def _sheet(args) -> int:
     from p19_evals import runner, sheet
     print(f"open this page in a browser: {sheet.write(_rows(args.rows), runner.SOUND_DIR / args.rows.removesuffix('.jsonl'))}")
@@ -206,6 +249,20 @@ def main() -> int:
     judge.add_argument("--minutes", type=float, default=2.5, help="stop after this long. What is done stays done")
     judge.add_argument("--cached-only", action="store_true", help="load no model: use only answers it gave before to the same words")
     judge.add_argument("--show", default="fail", choices=("fail", "all", "none"))
+    demo = what.add_parser("demo", help="break the agent, watch the gate, hear a call, read the scorecard")
+    demo.add_argument("--break", dest="broken", default="rude-lines", choices=breaks.NAMES)
+    demo.add_argument("--rows", default="calls100_judged.jsonl", help="saved spoken calls in outputs/")
+    demo.add_argument("--seconds", type=float, default=20.0, help="how much of the recording to play")
+    demo.add_argument("--no-sound", dest="sound", action="store_false")
+    s2s = what.add_parser("s2s", help="the local audio model: a probe, the 20 spoken tool tasks, or 10 short conversations")
+    s2s.add_argument("step", choices=("probe", "tasks", "talks", "typed"))
+    s2s.add_argument("--arm", default="lfm3", choices=("lfm3", "p18"))
+    s2s.add_argument("--only", default="", help="task ids, joined by commas")
+    s2s.add_argument("--threads", type=int, default=4, help="for the audio model, at most 4")
+    s2s.add_argument("--minutes", type=float, default=60.0, help="nothing starts that could end after this")
+    s2s.add_argument("--save", default="", help="file name in outputs/. A second run with this name goes on where it stopped")
+    extra = what.add_parser("after-test", help="rude lines counted one by one, and one stricter rule thought of after seeing the test")
+    extra.add_argument("--rows", required=True, help="judged calls in outputs/, files joined by commas")
     score = what.add_parser("score", help="the scorecard, from saved and judged calls")
     score.add_argument("--rows", required=True, help="in outputs/")
     page = what.add_parser("label-sheet", help="make the owner's page from the calibration calls")
@@ -242,7 +299,7 @@ def main() -> int:
     drill.add_argument("--slower", type=float, default=0.15, help="gate: how much longer the new waits are, as a share")
     args = parser.parse_args()
     guard.install()
-    return {"pin": _pin, "scenarios": _scenarios, "text": _text, "calls": _calls, "judge": _judge, "agree": _agree, "score": _score, "label-sheet": _sheet, "gate": _gate, "endpoint": _endpoint, "cost": _cost, "report": _report, "sanity": _sanity, "drill": _drill}[args.what](args)
+    return {"pin": _pin, "scenarios": _scenarios, "text": _text, "calls": _calls, "judge": _judge, "agree": _agree, "score": _score, "after-test": _after_test, "label-sheet": _sheet, "gate": _gate, "endpoint": _endpoint, "cost": _cost, "report": _report, "sanity": _sanity, "s2s": _s2s, "demo": _demo, "drill": _drill}[args.what](args)
 
 
 if __name__ == "__main__":

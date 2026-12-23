@@ -1,0 +1,13 @@
+window 1, spoken dev calls, 23 Dec 2026, 22:20 to 22:40. P18 5fea6b7-2ea233fb 4 threads for each line's ears and the shared voice, cores shared with other projects
+the calls that ran at every setting: v01-1, v02-1, v03-1, v04-1
+lines  calls run  done   same calls: waits  p50 ms   p95 ms   against 1 line, p50  latest tick ms  peak GB  harness failures
+1      4          4      48                 920      1907     +0%                  115             1.68     0
+3      7          6      48                 932      1628     +1%                  187             2.08     0
+5      10         10     48                 1146     1811     +25%                 162             2.53     0
+seconds a call, mean over all: 121
+
+waits after a question about the practice
+  1 lines v02-1    18474 ms, of which making the voice 16679 ms. Is the office open on Sundays?
+  3 lines v02-1    13519 ms, of which making the voice 12656 ms. Is the office open on Sundays?
+  5 lines v02-1    14316 ms, of which making the voice 13464 ms. Is the office open on Sundays?
+  5 lines v10-1    13379 ms, of which making the voice 12408 ms. Where is your office location?

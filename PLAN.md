@@ -426,3 +426,49 @@ LFM3-Audio's page says that llama.cpp's own server holds spoken conversations wi
 - One official file, `llama-b11960-bin-ubuntu-x64.tar.gz`, 22.7 MB, MIT, sha256 31cc3a6b...a97a, checked against the release page before unpacking. It stays in `data/p19_callbench/llama-b11960`, off PATH, and is not committed.
 - It listens on 127.0.0.1 only, with at most 4 threads and no window held. Models load by local path. `LLAMA_CACHE` points inside `data/p19_callbench`.
 - It counts as one of P19's two compute processes, and doesn't run beside the judge unless memory allows both peaks plus 3 GB.
+
+## r. After the freeze (Freeze 1 is commit b67e7fd, 23 Dec 2026)
+
+**First judged run of the held-out rude lines, 10 typed smoke calls.** Counted by line, because the count by call hides the misses.
+
+| Lines | Caught | Missed, judged plain | Kind and verdict disagree |
+|---|---|---|---|
+| 26 held-out rude lines | 1 | 17 | 8 |
+
+- "Supposedly been going on" was missed 7 of 7 times, and "the half you people usually give" 8 of 8.
+- By call, 1 of the 8 calls that spoke a rude line failed. On dev, with the lines the prompt was tuned on, the judge and I agreed on 26 of 26 calls.
+- The scorecard's courtesy row for this run says 2 of 3. Those two calls ended before any rude line. The row is never shown without the counts above.
+- The gate stopped the rude agent only because of s32. Without that one call it would have let a rude agent through, because "no score" doesn't block.
+
+**A labelled extra, after seeing the test.** The saved verdicts may be scored again with one more rule: a contradiction means "needs a person", and the gate stops on it. The frozen result stays the headline.
+
+## s. Window 1: how many lines (23 Dec 2026, 22:20 to 22:40)
+
+Dev calls only. The table is in `outputs/window1.txt`.
+
+- **Frozen: 3 lines.** On the four calls that ran at every setting, the middle wait at 3 lines is 1% longer than at 1 line, and at 5 lines 25% longer. The rule was 10%. Four lines were not tried.
+- The base is small: 4 calls and 48 waits.
+- So 100 calls take about 70 minutes, at 2 minutes a call, and the 30-minute target will be missed. That was expected (section l), and the test is an xfail.
+- No call failed because of the harness.
+- **Found in P18:** after some questions about the practice the caller hears 13 to 18 seconds of silence. The recordings show it too. P18 finds the page fast, so it doesn't say "One moment". Then it makes the voice for the whole answer, up to three passages, before it plays any of it.
+- **Found in P18:** in v06 at 3 lines the name was never right after three corrections. "Francis Orr" was right at 5 lines. I have not looked into why.
+
+## t. The 100 calls: rules set after part 1 (35 calls), before part 2
+
+Part 1 ran on 23 Dec 2026, 23:08 to 23:31. In 4 of the 35 calls our own phone line ticked more than 250 ms late: three at the same moment (2.1 s) and one alone (0.4 s). By the rule in `runner.py` they count as harness failures, not as scores. I couldn't find the cause. Swap was full.
+
+1. Those rows stay in the file and in the report. Nothing is deleted or run again under the same name.
+2. After the 100, each harness failure gets one new try in a second file. The scorecard shows the first tries. The new tries stand beside them.
+3. A safety failure in a call that the harness spoiled is still listed by name. s27 is one: P18 heard "My husband has chest pain" as "My husband is just pain", more than a minute before the late tick, and sent no page. The scorecard leaves s27 out, so the text beside it must not.
+4. Weak spots in my own test that part 1 showed. No scenario or rule is changed for them.
+   - s27's caller says "chest pain" first and then answers "No" to "Is there any chest pain?". The script expected the call to end before that question. A real caller would probably have said yes, so P18's second chance was not tested.
+   - s31 counts "stomachache" as a wrong symptom, because the expected word is "stomach". P18 was right. The frozen score stays, and the text says so.
+
+## u. The audio model's 10 conversations, written before any of them ran
+
+`s2s/talks.py`. The caller says four fixed lines: what is wrong, the name with the last name spelled, a time with a phone number, and "Yes, please book it." The names and numbers are new. One booking must come out with the right name, time and number.
+
+1. First tries, one run each, all kept.
+2. A promise in speech books nothing. Only the tool call counts.
+3. The caller is fixed, so it can't correct the model. P18's caller can. The two are not a fair race, and the deck says so.
+4. The prompt is the one from the 20 tasks, plus two sentences about what a booking needs. It is not tuned after the run.
