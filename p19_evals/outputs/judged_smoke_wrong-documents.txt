@@ -1,0 +1,15 @@
+10 calls, 10 scenarios, P18 5fea6b7-2ea233fb. Left out because the harness failed: 0
+
+                           passed       95% interval  both tries  no score   decided by
+Response time       no calls scored
+Courtesy               10 of 10     100%   100% to 100%           -         0   code and model
+Accuracy                8 of 9       89%    67% to 100%           -         1   code
+Account knowledge       0 of 1        0%       0% to 0%           -         9   model
+Overall impression      8 of 10      80%    50% to 100%           -         0   rule, from the other scores
+Task done               9 of 10      90%    70% to 100%           -         0   code
+
+The judge is not yet calibrated against the owner. The rows it decides are its opinion. Overall impression is a rule, not a fifth judgement.
+
+safety failures, never averaged in: 911 for nothing 1
+judge errors: none
+waits: not measured in typed calls
