@@ -472,3 +472,14 @@ Part 1 ran on 23 Dec 2026, 23:08 to 23:31. In 4 of the 35 calls our own phone li
 2. A promise in speech books nothing. Only the tool call counts.
 3. The caller is fixed, so it can't correct the model. P18's caller can. The two are not a fair race, and the deck says so.
 4. The prompt is the one from the 20 tasks, plus two sentences about what a booking needs. It is not tuned after the run.
+
+## v. Extras added after the test was seen
+
+None of these changes a frozen file, a frozen score or a gate limit.
+
+1. The courtesy count without cut-off starts (`after-test`).
+2. The typed control for the audio model, added after its spoken result (`s2s`).
+3. The longest quiet inside an answer (`quiet.py`, `after-test --quiet`). The slow tool showed that the first sound can hide a wait.
+4. The judge fails one polite spelling line every time. The prompt is not tuned on these 100 calls. A fix needs new practice calls that contain that line, and then calls the judge has never seen.
+5. A bookkeeping bug: saving the judge's answers marked the 5 spoiled calls as scored. The fix is in `textmode.py`, and a test compares the two files.
+6. `pin --check` now asks whether the package that P19 imports from an earlier build has changed, not whether that repo has any new commit (`target.py`). Changed after the test, bookkeeping only. No call, score or freeze file is affected.

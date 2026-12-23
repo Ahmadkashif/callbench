@@ -28,7 +28,7 @@ def _pin(args) -> int:
     moved = target.moved_repos(pin)
     print(f"P18 pinned at {target.pin_name(pin)}, {len(pin['files'])} files. Finished: {'yes' if pin['p18_finished'] else 'no'}")
     print("on disk: " + (", ".join(changed) or "the same"))
-    print("earlier builds: " + (", ".join(moved) or "at their pinned commits"))
+    print("earlier builds: " + (", ".join(moved) or "what gets imported is the same as at the pinned commits"))
     return int(args.check and bool(changed or moved))
 
 
@@ -118,6 +118,11 @@ def _score(args) -> int:
 
 def _after_test(args) -> int:
     from p19_evals import after_test
+    if args.quiet:
+        from p19_evals import quiet
+        from p19_evals.runner import SOUND_DIR
+        print(quiet.report(_rows(args.rows), SOUND_DIR / args.rows.split("_judged")[0].removesuffix(".jsonl"), args.over))
+        return 0
     print(after_test.report(_rows(args.rows)))
     return 0
 
@@ -263,6 +268,8 @@ def main() -> int:
     s2s.add_argument("--save", default="", help="file name in outputs/. A second run with this name goes on where it stopped")
     extra = what.add_parser("after-test", help="rude lines counted one by one, and one stricter rule thought of after seeing the test")
     extra.add_argument("--rows", required=True, help="judged calls in outputs/, files joined by commas")
+    extra.add_argument("--quiet", action="store_true", help="instead: the longest quiet inside an answer, from the recordings of one saved run")
+    extra.add_argument("--over", type=float, default=3.0, help="seconds")
     score = what.add_parser("score", help="the scorecard, from saved and judged calls")
     score.add_argument("--rows", required=True, help="in outputs/")
     page = what.add_parser("label-sheet", help="make the owner's page from the calibration calls")

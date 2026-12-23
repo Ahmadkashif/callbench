@@ -20,7 +20,7 @@ from p19_evals import DATA_DIR, PACKAGE_DIR, PROJECT_DIR
 PROJECTS_DIR = PROJECT_DIR.parent
 P18_REPO = PROJECTS_DIR / "p18-warmpass"
 PACKAGE = "p18_phoneagent"
-NEEDED_REPOS = ("p01-toneline", "p03-cutcue", "p10-nightdesk", "p16-lockline", "p17-takemark")
+NEEDED_REPOS = {"p01-toneline": "p01_phoneline", "p03-cutcue": "p03_endpointer", "p10-nightdesk": "p10_clinicbrain", "p16-lockline": "p16_agent", "p17-takemark": "p17_turntaking"}
 PIN_FILE = PACKAGE_DIR / "pin.json"
 WINDOW_DIR = PROJECTS_DIR / ".quiet-window"
 ME = "worker-1"
@@ -96,10 +96,19 @@ def use_pinned(pin: dict) -> Path:
     return home
 
 
-def moved_repos(pin: dict) -> list[str]:
-    """Earlier builds that are checked out at another commit than the pinned one."""
-    now = {name: _git(PROJECTS_DIR / name, "rev-parse", "--short=7", "HEAD") for name in pin["needs"]}
-    return [f"{name} {old} to {now[name]}" for name, old in pin["needs"].items() if now[name] != old]
+def _package_changed(repo: Path, old: str, package: str) -> str:
+    """What changed inside the one folder that gets imported. A commit to the rest of the repo doesn't count."""
+    diff = subprocess.run(["git", "-C", str(repo), "diff", "--quiet", old, "HEAD", "--", package], capture_output=True, text=True)
+    if diff.returncode > 1:
+        raise RuntimeError(f"{repo.name}: git can't compare {old} with HEAD: {diff.stderr.strip()}")
+    unsaved = _git(repo, "--no-optional-locks", "status", "--porcelain", "--", package)
+    return " and ".join(["committed changes"] * diff.returncode + ["uncommitted changes"] * bool(unsaved))
+
+
+def moved_repos(pin: dict, projects: Path = PROJECTS_DIR, packages: dict[str, str] = NEEDED_REPOS) -> list[str]:
+    """Earlier builds whose imported package is no longer the pinned one."""
+    found = {name: _package_changed(projects / name, old, packages[name]) for name, old in pin["needs"].items()}
+    return [f"{name} since {pin['needs'][name]}: {what} in {packages[name]}" for name, what in found.items() if what]
 
 
 def window_owner(window: Path = WINDOW_DIR) -> str | None:

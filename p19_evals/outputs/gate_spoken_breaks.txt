@@ -1,4 +1,4 @@
-summary: Spoken, two more breaks: neither was caught for its own reason
+summary: Spoken: the slow tool was missed, because the gate failed for another reason. P18's guard absorbed the bad answer prompt, so the gate had nothing to catch
 
 Ten spoken smoke calls for each break, against the two spoken reruns of the unchanged agent. Code checks only, not judged.
 
@@ -35,6 +35,6 @@ What this means, read from the calls:
   of silence follow those words. The answer starts 10.4 s after "One moment" begins. The higher p95 comes from slower name
   checks and questions in other calls (s22, s32, s36), which use no lookup.
 - So the harness has a blind spot: it times the first sound, and a filler hides the wait behind it.
-- bad-answer-prompt: the rude prompt reached nobody. P18 throws away a model sentence that adds words of its own and reads
-  the document instead. The caller heard the same answer as before.
-- Two calls of the bad-answer-prompt run were spoiled by the harness (late ticks of 268 and 273 ms, limit 250).
+- bad-answer-prompt: P18's guard absorbed the break, so the gate had nothing to catch. P18 throws away a model sentence that adds
+  words of its own and reads the document instead. The caller heard the same answer as before. Neither a pass nor a miss for the gate.
+- Two calls of that run were spoiled by the harness: s22-1-bad-answer-prompt (late tick 268 ms) and s23-1-bad-answer-prompt (late tick 273 ms). The limit is 250 ms.

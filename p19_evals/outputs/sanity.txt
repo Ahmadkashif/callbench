@@ -1,0 +1,6 @@
+s01-1                         10.0% of words differ
+s02-1                          1.3% of words differ
+s04-1                          6.6% of words differ
+s06-1                          1.5% of words differ
+s08-1                          2.4% of words differ
+s09-1                          9.7% of words differ

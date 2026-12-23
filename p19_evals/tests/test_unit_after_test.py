@@ -25,3 +25,16 @@ def test_misses_are_counted_apart_from_contradictions_and_the_label_is_there(mon
     text = after_test.report(rows)
     assert "caught 1 of 6 rude lines" in text and after_test.LABEL in text
     assert "frozen rule 0 of 2, with the extra rule 1 of 2" in text and "1 calls never reached one" in text
+
+
+def _ask(text="Type the date.", step="keys_birth_date"):
+    return {"who": "agent", "step": step, "text": text}
+
+
+def test_a_cut_off_start_is_left_out_but_a_real_repeat_is_kept():
+    caller = {"who": "caller", "text": "July tenth"}
+    cut_off = [_ask("What is the date of birth?", "birth_date"), caller, _ask(), _ask(), caller]
+    real = [_ask("What is the date of birth?", "birth_date"), caller, _ask(), caller, _ask(), caller]
+    rows = [{"call": name, "lines": lines, "scores": {"courtesy": False}} for name, lines in (("s1-1", cut_off), ("s2-1", real))]
+    text = after_test.asked_too_often(rows)
+    assert "frozen rule: 2 of 2" in text and "1 of 2 calls (s2-1)" in text and after_test.LABEL in text

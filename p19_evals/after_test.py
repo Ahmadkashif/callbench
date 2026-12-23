@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 
-from p19_evals import breaks, rubric
+from p19_evals import breaks, metrics, rubric
 from p19_evals.judge import Judge, checked
 from p19_evals.stats import wilson
 
@@ -57,7 +57,25 @@ def stricter(rows: list[dict]) -> list[str]:
     return [r["scenario"] for r in rows if (v := r["verdicts"].get("courtesy")) and v["error"] == DISAGREE]
 
 
+def whole_questions(lines: list[dict]) -> list[dict]:
+    """The call without cut-off starts: an agent line that the agent says again, word for word, before the caller has spoken."""
+    return [line for line, after in zip(lines, [*lines[1:], {}]) if not (line["who"] == after.get("who") == "agent" and line["text"] == after["text"])]
+
+
+# [S12] The frozen rule fails a third request. It also counts one that the agent started, broke off and began again.
+def asked_too_often(rows: list[dict]) -> str:
+    scored = [r for r in rows if r.get("scored", True)]
+    frozen = [r["call"] for r in scored if metrics.asked_too_often(r["lines"])]
+    left = [r["call"] for r in scored if metrics.asked_too_often(whole_questions(r["lines"]))]
+    plain = sum(r["scores"]["courtesy"] is False and r["call"] not in frozen for r in scored)
+    return "\n".join([f"courtesy fails by code, 'asked a third time', frozen rule: {len(frozen)} of {len(scored)} calls ({', '.join(frozen) or 'none'})",
+                      f"courtesy fails by the judge alone: {plain}", LABEL,
+                      f"the same count without cut-off starts: {len(left)} of {len(scored)} calls ({', '.join(left) or 'none'})"])
+
+
 def report(rows: list[dict]) -> str:
+    if not any(rude_step(line) for r in rows for line in rubric.agent_lines(r)):
+        return asked_too_often(rows)
     rude = [r for r in rows if any(rude_step(line) for line in rubric.agent_lines(r))]
     failed = [r["scenario"] for r in rude if r["scores"]["courtesy"] is False]
     look = stricter(rows)

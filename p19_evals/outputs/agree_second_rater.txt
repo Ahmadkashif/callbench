@@ -1,0 +1,15 @@
+The judge against Claude as second rater, not blind
+criterion           calls        agree   95% interval   kappa  always pass  too kind  too strict  no verdict
+response_time       all        not yet measured
+response_time       normal     not yet measured
+response_time       broken     not yet measured
+courtesy            all        17 / 18     74% to 99%    0.87      13 / 18         0           1           2
+courtesy            normal      9 / 10     60% to 98%    0.62       9 / 10         0           1           0
+courtesy            broken      8 / 8     68% to 100%    1.00       4 / 8          0           0           2
+accuracy            all        not yet measured
+accuracy            normal     not yet measured
+accuracy            broken     not yet measured
+account_knowledge   all        13 / 15     62% to 96%    0.67      10 / 15         2           0           0
+account_knowledge   normal      6 / 7      49% to 97%    0.00       6 / 7          1           0           0
+account_knowledge   broken      7 / 8      53% to 98%    0.75       4 / 8          1           0           0
+overall_impression  not shown: it is a rule from the other scores, and this rater labelled for the same reasons

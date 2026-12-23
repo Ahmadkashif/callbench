@@ -50,3 +50,32 @@ def test_the_guard_stops_real_code_in_its_own_process(tmp_path):
             f"open({str(tmp_path / 'ok')!r}, 'w').close(); open(PROJECT_DIR / 'vl').close(); print('fine')")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=PROJECT_DIR)
     assert out.stdout.split() == ["stopped"] * 4 + ["fine"], out.stderr
+
+
+def _commit(repo, name, text):
+    (repo / name).parent.mkdir(parents=True, exist_ok=True)
+    (repo / name).write_text(text)
+    run = lambda *a: subprocess.run(["git", "-C", str(repo), "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *a], check=True, capture_output=True, text=True).stdout.strip()
+    run("add", "-A")
+    run("commit", "-m", name)
+    return run("rev-parse", "--short=7", "HEAD")
+
+
+def test_only_the_imported_package_can_move_an_earlier_build(tmp_path):
+    repo = tmp_path / "p00-other"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    pin = {"needs": {"p00-other": _commit(repo, "p00_pkg/core.py", "x = 1\n")}}
+    moved = lambda: target.moved_repos(pin, tmp_path, {"p00-other": "p00_pkg"})
+    assert moved() == []
+    _commit(repo, "vl", "export ORT_DISABLE_TELEMETRY=1\n")
+    _commit(repo, "NOTICE.md", "Telemetry is off.\n")
+    (repo / "README.md").write_text("not committed\n")
+    assert moved() == []
+    (repo / "p00_pkg/core.py").write_text("x = 2\n")
+    assert len(moved()) == 1 and "uncommitted" in moved()[0]
+    _commit(repo, "p00_pkg/core.py", "x = 2\n")
+    assert len(moved()) == 1 and ": committed" in moved()[0]
+    pin["needs"]["p00-other"] = "0000000"
+    with pytest.raises(RuntimeError):
+        moved()

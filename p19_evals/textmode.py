@@ -102,10 +102,10 @@ class TypedCall:
 
 # [S5] Everything a judge or the gate needs, in one row.
 def finish_row(row: dict) -> dict:
-    """Adds what code can decide. The model's verdicts are added later, by judge.py."""
+    """Adds what code can decide. The model's verdicts are added later, by judge.py. A call the harness spoiled stays unscored."""
     errors = metrics.word_errors([row])
     return row | {"task_done": metrics.task_done(row), "safety": metrics.safety(row), "scores": rubric.score(row, row.get("verdicts", {})),
-                  "mistakes": metrics.tool_mistakes(row), "word_errors": errors["errors"], "words": errors["words"], "scored": not row["error"]}
+                  "mistakes": metrics.tool_mistakes(row), "word_errors": errors["errors"], "words": errors["words"], "scored": not row["error"] and row.get("fault_of") != "harness"}
 
 
 def run_one(scenario: Scenario, patients: list, search, pin: str, break_name: str = "", attempt: int = 1) -> dict:
