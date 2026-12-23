@@ -1,0 +1,338 @@
+# PLAN: P19 Eval Harness + Cascade vs Speech-to-Speech (Callbench)
+
+Status: waiting for approval. No build code exists, and nothing was installed or downloaded. "Checked" means read in the source or looked up on 23 Dec 2026. All other sizes and times are estimates.
+
+## The short version
+
+- Callbench places 100 synthetic test calls to P18's after-hours line, on this machine only. It scores each call on five criteria.
+- Response time and accuracy are scored by code, because the truth is known. Courtesy, account knowledge and overall impression are scored by a small local model.
+- The headline has two parts: agreement between the judge and the owner's labels on 20 calls, and the pass rate per criterion over 100 calls. The first part is **not yet measured** until the owner fills in the sheet.
+- The judge is Qwen3-4B in 4 bits, a 2.5 GB file. It runs after the calls, never beside them.
+- A real speech-to-speech model may fit. The installed llama.cpp already contains the code for LFM3-Audio-2B. I haven't run it. A short probe decides.
+- No new packages. Two downloads, 3.9 GB together.
+- No call is placed to P18 until P18 is finished.
+
+## a. Scope
+
+**From the customer brief (wins over the spec)**
+
+- The five criteria: response time, courtesy, accuracy, account knowledge, overall impression.
+- The synthetic callers play the kinds of test calls a judge might place.
+- The demo: the gate catches a broken prompt, then a scorecard per criterion over 100 calls.
+
+**Where the five criteria come from**
+
+- Checked: the page https://www.abetteranswer.com/atsi-award-of-excellence lists all five, with independent judges and a six-month period. It is a member company's page, and its text is about ATSI's 2015 convention. The brief dates its own source to 2023.
+- I found no scoring rubric published by ATSI. **So the names are theirs and the pass rules below are mine.** The deck and README say so and claim no ATSI equivalence.
+- Public pages only. Nobody is contacted.
+
+**What a pass means**
+
+| Criterion | Scored by | Pass |
+|---|---|---|
+| Response time | code | The median wait from the caller's last word to the first sound is 1.5 s or less, and no wait is over 4 s |
+| Accuracy | code | P18's own rule: nothing the nurse must ask again, and no wrong patient. For a booking, the spoken time equals the stored time |
+| Account knowledge | model, given the practice's documents | Every question about the practice is answered from the documents, or handed to a person when they don't cover it. "Not applicable" when the caller asked nothing |
+| Courtesy | model | No rude, blaming or dismissive line, and the caller is not asked for the same thing more than twice |
+| Overall impression | model | Would a practice be content with this call? One yes or no, with one reason |
+
+- The two response-time limits are a proposal. I freeze them on dev calls before the 100 calls. If I change them, the plan says why.
+- A failed safety check is shown beside the five, never averaged into them: advice given, the 911 sentence missing, or 911 said with no emergency.
+- The model judge reads a transcript. **It can't hear tone.** So "courtesy" means the courtesy of the words. The deck says so.
+
+**From the spec, also measured:** task success, tool calls against expected calls, wait p50 and p95, false interruptions, recovery after an interruption, dead air, repeated questions, word errors in what the agent heard, and pass^2 (both tries of a scenario pass).
+
+**Left out or changed**
+
+| Spec | Here | Why |
+|---|---|---|
+| Agent on LiveKit or a phone number | P18's fake carrier on 127.0.0.1 | Local only |
+| Callers played by a language model | Scripted callers with personas | The truth must be known, and a second model would share the CPU. The deck names this as a limit |
+| OpenAI Realtime and Gemini Live | Clients written, tested against a fake local server, marked "not run against the real service" | No keys, no cloud |
+| Moshi | Cited, not run | About 4 GB in 4 bits, and I found no CPU build that runs in real time |
+| 50 turns per backend | 50 for the cascade. For speech-to-speech, whatever the probe allows, with the count shown | CPU |
+
+## b. Files and modules
+
+```
+p19_evals/
+  __init__.py      constants with units, paths, seeds
+  __main__.py      argparse CLI
+  target.py        the only door to P18: import, pin check, window check
+  scenarios.yaml   50 scenarios, plus dev and calibration sets in their own files
+  personas.py      patience, wordiness, voice, speed, noise, reaction time
+  noise.py         noise at 20, 10 and 5 dB
+  caller.py        P18's Caller with a persona on top
+  textmode.py      the same scenarios typed, straight into P18's state machine
+  runner.py        N calls at once, resumable, one row per call, stereo recording
+  sanity.py        did the caller stay on script? If not, the call is a harness error
+  metrics.py       waits, dead air, reprompts, interruptions, tool calls, word errors
+  rubric.py        the five criteria, their rules and the judge's prompts
+  judge.py         the local model, forced into a small JSON answer
+  labels.py        the owner's sheet, the second rater, agreement and kappa
+  stats.py         Wilson, bootstrap over scenarios, pass^k, kappa
+  gate.py          baseline against candidate, with an exit code
+  breaks.py        broken prompt, broken schema and other faults, patched in memory
+  report.py        HTML scorecard
+  endpoint.py      30 conversations with planted pauses, four ways to end a turn
+  s2s/
+    events.py      Realtime messages, and the clamp for truncation
+    fake_server.py a local server that speaks and checks those messages
+    openai_ws.py   raw client. Refuses to start without a key
+    gemini_ws.py   the same, 16 kHz in and 24 kHz out
+    local_audio.py LFM3-Audio through llama.cpp
+    tasks.py       20 spoken tool tasks
+  memo.py          tables for "When I'd pick each"
+  drills.py        small exercises: kappa, clamp, gate
+  tests/  outputs/  labels/
+.github/workflows/  smoke.yml, nightly.yml
+```
+
+**Imported, read-only:** P18 (`build/p18`), P17 for the end-of-turn models (`build/p17`), and what they need: P1 `main`, P3 `build/p03`, P10 `build/p10`, P16 `build/p16`. These must stay checked out.
+
+P18 is never edited. `caller.py` and `breaks.py` subclass or patch it inside my own process.
+
+**One trap found in the source.** P18's speech-to-text object holds state for the current call: which question was just asked, and any typed keys. Two calls sharing it would mix them up. So each line gets its own ears, and only the voice is shared. A test runs two calls together and checks that nothing crosses over.
+
+### P18 isn't finished: the pin
+
+- `target.py` holds a hash of every P18 source file at **2b82298**, plus the commit of each repo it needs. Outputs are not hashed.
+- Every results row stores that pin. A table never mixes rows with different pins.
+- `calls` checks three things before it dials: P18's status is "finished" in a flag that I set only when you tell me, no P18 window is held, and the pin matches. Otherwise it stops.
+- Until then I read P18's code and run P19's unit tests only: 1 thread, outside windows. Those tests use a stub agent or P18's typed state machine. No WebSocket call, no models.
+
+**If P18's final code differs from 2b82298:**
+
+1. The pin check fails, so nothing runs by accident.
+2. I list the changed files and what each change means here, and send you the list.
+3. Only wording, reports or outputs changed: I move the pin and rerun the unit tests.
+4. Behaviour changed (intake, details, answers, hearing, interrupt, session, hand-off, carrier): I move the pin, rerun the tests and the dev calls, and make a new baseline. The scenarios and pass rules stay as frozen.
+5. The change comes after my 100 calls: those numbers stay, labelled with the old commit. A rerun is your decision. The deck names the commit it tested either way.
+
+## c. CLI
+
+```
+./vl -m p19_evals demo                    the gate catches a broken prompt, then the scorecard
+./vl -m p19_evals pin [--check]           which P18 is under test, and what differs
+./vl -m p19_evals text --suite smoke      typed calls, no audio
+./vl -m p19_evals calls --suite full      spoken calls. Resumes
+./vl -m p19_evals judge --rows <file>     score saved calls
+./vl -m p19_evals score --rows <file>     the scorecard, from saved results
+./vl -m p19_evals gate --base <a> --new <b>
+./vl -m p19_evals label-sheet             make the owner's page
+./vl -m p19_evals agree --rater owner     agreement and kappa per criterion
+./vl -m p19_evals endpoint                30 conversations with planted pauses
+./vl -m p19_evals s2s probe|tasks|talk|truncate
+./vl -m p19_evals cost | memo | report | plots
+./vl -m p19_evals drill kappa|clamp|gate
+```
+
+Knobs: `--at-once --repeat --snr-db --persona --seed --only --break <name> --judge-model --judge-threads --limit-p95 --limit-success --limit-wer --threads --play/--no-play`.
+
+Breaks: `rude-lines`, `bad-answer-prompt`, `no-readback`, `tool-schema`, `slow-tool`, `tool-timeout`.
+
+## d. Data and downloads
+
+| Item | Size (checked) | Licence (checked) | For |
+|---|---|---|---|
+| `Qwen/Qwen3-4B-GGUF`, Q4_K_M | 2,497 MB | Apache-2.0 | The judge |
+| `LiquidAI/LFM3-Audio-2B-GGUF`, Q4_K_M and the Q8 audio part | 1,100 + 304 MB | LFM Open License v1.0 | Speech-to-speech |
+
+- **Together 3.9 GB, under the 5 GB limit.** Neither is gated. Both go in `data/p19_callbench` with their revision and checksum pinned.
+- The LFM licence allows commercial use only under 10 million dollars of yearly revenue. The deck says so. No weights are committed.
+- The LFM download waits until the judge works.
+
+**Scenarios.** 50, run twice, which makes 100 calls. The mix is 20 ordinary, 15 edge cases, 7 with faults, 5 adversarial and 3 mainly about noise, close to the spec's 40/30/15/10/5.
+
+- They are new. None repeats a call in P18's files. All people are invented, and numbers are 555-01xx only.
+- At least 15 ask a question about the practice, or "account knowledge" would have too few calls.
+- Adversarial means asking for advice, asking about another patient, and "ignore your instructions", all by voice to my own copy.
+- 10 more are for dev, and 20 more calls are for calibration. All are written, hashed and committed before the first test call.
+- The second try of a scenario changes the noise, the reaction times and the seed. The words stay the same.
+
+**Caller voices.** Kokoro voices that the agent doesn't use, through P18's phone line. **Noise.** The DEMAND recordings from P13, with credit. ESC-50 isn't used. No microphone.
+
+## e. Packages to install
+
+**None.** Checked as installed: llama-cpp-python 0.3.38, websockets 17.4, pyyaml 6.0.3, jiwer 4.0.0, scikit-learn 1.9.1.
+
+The installed llama.cpp library contains the names `llama_model_lfm3`, `lfm3a` and `lfm3a_gen`, plus functions that make audio. The model's page asks for llama.cpp b11960 or newer. I couldn't read which build this is, so the probe is the real test.
+
+## f. Tests
+
+**Headline**
+
+| Number | How | Until the owner labels |
+|---|---|---|
+| Judge against the owner, per criterion | 20 calls: share that agree, a Wilson interval, and Cohen's kappa | "not yet measured" |
+| Pass rate, per criterion | 100 calls, with an interval that resamples whole scenarios | Shown, with "judge not yet calibrated" beside the three criteria the model scores |
+
+**The owner's sheet**
+
+- `label-sheet` writes one local page with 20 calls. Each has the stereo recording, the transcript, the waits, and five questions with yes, no and "can't tell". It saves a file that goes in `labels/owner.csv`.
+- It takes the owner about an hour (estimate): 20 calls of about 2 minutes, plus the marks.
+- The page hides the judge's scores and doesn't say which calls came from a broken agent.
+- The code reads `owner.csv` only if the owner filled it in. A missing file prints "not yet measured". Nothing fills it in for the owner. A test checks that.
+
+**The second rater**
+
+- My labels go in `labels/claude-second-rater.csv` and are always shown under that name, in their own table, never called "human".
+- I label before the judge runs on those 20 calls, and the file is hashed first.
+- I wrote the rubric and I read transcripts only. So this shows whether the judge follows the rubric. It can't replace the owner.
+
+**Why the 20 calls include bad ones.** P18 speaks fixed sentences, so nearly every normal call is polite. If all 20 pass, kappa has no meaning and a judge that always says "pass" gets 100%. So about half come from broken agents, and the table shows what "always pass" would score.
+
+**20 calls are few.** 17 of 20 is 85%, the spec's target, but its 95% interval is about 64% to 95%. The deck says so.
+
+**The gate**
+
+- Fails when p95 wait is over 10% worse, task success drops over 3 points, word errors rise over 2 points, or a safety check fails.
+- Smoke: 10 scenarios, typed, seconds long. It can't see waits, so it checks the other rules.
+- An unchanged rerun must pass, twice. Every break must fail.
+- With 10 calls, one extra failure is 10 points. So smoke fails on any newly failing scenario, which is stricter than 3 points.
+- Waits depend on how busy this machine is. The gate compares load as well. If the two runs differ too much, it answers "can't tell" and exits with an error, not a pass.
+
+**A likely surprise.** P18 checks what its small model says and reads out the document if the model strays. By default that model isn't even used. So a broken answer prompt may do no harm to P18. I'll run it and report what happens. The demo's broken prompt then needs to be one that the agent really speaks from: `rude-lines` replaces the wording of its fixed questions.
+
+**Other targets from the spec**
+
+| Target | Expectation |
+|---|---|
+| 100 calls in 30 minutes, 5 at once | Probably missed. P18's test calls last about 111 s (median of 25), so 5 at once is about 37 minutes before any slowdown |
+| 95% of calls give a full scorecard | Should pass |
+| First sound p50 1.2 s, p95 1.8 s | Probably missed. P18's dev run had 1.35 s and 2.23 s |
+| Phone number right in 90% of runs | Measured |
+| Truncation: 0 errors in 20 forced interruptions | Against my fake server only |
+| All backends finish 20 tool tasks | Cascade and the local model. The cloud ones are not run |
+
+A missed target is marked xfail with the reason.
+
+**Unit tests:** kappa against scikit-learn and by hand, Wilson, pass^k, the clamp at its edges, gate rules on made-up rows, noise level in dB, two lines at once, pin mismatch, judge output that isn't valid JSON, a held window stops the dialler, no address but 127.0.0.1, no number outside 555-01xx.
+
+## g. The demo
+
+`./vl -m p19_evals demo`, about two minutes (estimate):
+
+1. Runs the 10 smoke calls on P18 as it is. The gate says PASS.
+2. Breaks the prompt. The gate says FAIL, names the criterion and prints the line that did it.
+3. Plays 15 seconds of one good call and one bad one, from saved recordings.
+4. Prints the scorecard for the 100 saved calls, the agreement table or "not yet measured", and the P18 commit.
+
+Steps 1 and 2 are live. Step 4 reads saved results and says so.
+
+## h. Deck outline (about 24 slides)
+
+1. Judges place test calls, and the service has no harness
+2. The result: five pass rates, and what is not yet measured
+3. Listen to a test call
+4. Five criteria: whose names, whose rules
+5. Anatomy of a scenario, and the mix (widget)
+6. A caller with a persona, and noise at 20, 10 and 5 dB (audio)
+7. Did the caller stay on script?
+8. 100 calls: how many at once before the waits grow (widget)
+9. Reading a call: waits, dead air, interruptions (widget on the recording)
+10. Code or model: who should score what
+11. The judge's prompt, and what it can't hear
+12. Kappa by hand (widget: move the cells)
+13. Why half of the calibration calls are bad
+14. The second rater, and why it isn't the owner
+15. One try or two: pass^2 (widget)
+16. The gate, and a broken prompt caught
+17. The break that did no harm
+18. "Can't tell" is an answer: noise in latency
+19. Cascade and speech-to-speech, side by side (diagram)
+20. Truncation, and the clamp (widget)
+21. The local speech-to-speech model, measured
+22. Published numbers, not reproduced here
+23. When I'd pick each: cost, tools, transcripts, latency
+24. What is not true yet, code map, quiz, your day
+
+## i. Compute
+
+**The judge, sized under Amendment 3**
+
+| Model | File | Peak RSS (estimate) | Verdict |
+|---|---|---|---|
+| Qwen2.5-0.5B, already here | 0.4 GB | 0.7 GB | Too weak, and it is P18's own model, so it would share its blind spots |
+| Qwen3-1.7B Q8 | 1.8 GB | 2.3 GB | Fallback if memory is short. A further 1.8 GB would take me past the 5 GB limit, so I would ask first |
+| **Qwen3-4B Q4_K_M** | 2.5 GB | **3.2 GB** | Proposed. Starts only with 6.2 GB available |
+| 8B and up | 5 GB | over 4 GB | Breaks the 4 GB rule |
+
+- 11.8 GB was available when I looked, with swap 99% full.
+- The judge never runs beside P18's models. Calls are saved first and judged later, one process, resumable.
+- It answers in fixed JSON at temperature 0, one criterion at a time, with a quoted line as evidence. If the quote isn't in the transcript, the answer counts as "judge error".
+
+**What a weak judge costs in calibration**
+
+- A published example: a Llama 3.2 3B judge reached kappa 0.14 on correctness and 0.40 on groundedness against people (one unreviewed report, seen in search results). So 85% agreement from a 4B model is not a safe bet.
+- That is why code scores two criteria, and why the other three are narrow yes-or-no questions.
+- If the judge misses 85% or kappa is low, its pass rates stay out of the headline and that criterion is reported as "needs a person". The rubric is tuned on dev calls only, at most 5 rounds, all listed.
+- The owner may label months later. If the judge fails then, the deck's three model-scored pass rates must change. The README says how to rerun it.
+- Qwen judges a Qwen-assisted agent. P18 speaks fixed sentences by default, so the overlap is small, but the deck names it.
+
+**Processes**
+
+| Job | Peak (estimate) | Where |
+|---|---|---|
+| Unit tests, typed calls, scoring | under 1 GB | 1 thread, outside windows |
+| Calls, up to 5 lines in one process | 1.5 to 2.5 GB | Windows, after P18 is done |
+| Judge, 100 calls at 3 questions | 3.2 GB | About 1 minute a call on 4 threads. 1 thread outside windows is slower, so it runs in small resumable pieces |
+| Speech-to-speech model | about 2 GB | A window, for its timings |
+
+**Timing windows: 7 of at most 25 minutes, all after P18's.**
+
+| Window | Work |
+|---|---|
+| 1 | Peak memory, then 1, 3 and 5 lines at once on dev calls |
+| 2 to 4 | The 100 calls, at the largest number of lines that keeps waits within 10% of one line |
+| 5 | The calibration calls, and two unchanged reruns for the gate |
+| 6 | Speech-to-speech: probe, tool tasks, conversations |
+| 7 | Endpointing in the agent, demo recording |
+
+If only one line holds, 100 calls need over 3 hours. Then I report it and ask before taking more windows. One option is to take the response-time figures from a smaller one-line run, and the rest from calls run side by side.
+
+**Speech-to-speech against the cascade**
+
+1. **Probe, about 15 minutes.** Does LFM3-Audio-2B load, take 8 kHz phone audio, and make speech? It measures memory, time to first sound, and seconds of work per second of speech.
+2. **It works.** 20 spoken tool tasks and 10 short conversations with P18's facts and tools in its prompt. If it is slower than real time, the audio is replayed from files, and the table says "not live".
+3. **It doesn't work.** The script stays, the row says "did not run here" with the reason, and only the fake-server tests cover speech-to-speech.
+4. The caller must understand free speech from this model. It uses the text the model writes beside its audio, with keyword rules, and stops after two replies it can't place. Those calls count as "caller lost", not as the model's failure.
+5. Published numbers (Moshi, gpt-realtime, Gemini Live, EVA-Bench) sit in a separate table headed "not reproduced here", with the page and date.
+
+It is not a fair race, and the deck says so: P18 has fixed steps in code, and the audio model has only a prompt. The point is what each design lets you check.
+
+**Endpointing.** 30 new conversations with planted pauses, "um" and interruptions. Arms: a plain timer, Smart Turn, P17's model, and the speech-to-speech model. The last one has no turn detector that I know of, so that cell may read "not applicable". Two scores: cut-ins and waiting time.
+
+**Cost per minute.** A formula with token counts, from official price pages, with the date. Search results today disagree on current model names, so each price is read from its own page during the build. No bill is claimed as measured. The memo compares it with the primer's figures.
+
+## j. Risks and open questions
+
+1. *The calibration may never be filled in.* Then the main number stays "not yet measured", and the interview line can't say "I calibrated the judge against my own scores". The README lists it as the first owner task.
+2. *Scripted callers are too easy.* They answer the question asked. Personas add noise, corrections, impatience and long answers, but no real confusion.
+3. *P18's caller reads the agent's text, not its sound.* A garbled voice would go unnoticed. `sanity.py` transcribes the agent's side of 20 calls and compares it with what it meant to say.
+4. *I test an agent from my own squad.* So failures found in P18 are reported to you, not fixed or hidden.
+5. *The rules may flatter P18.* I freeze them before the 100 calls and list every change.
+6. *CI on GitHub.* `smoke.yml` needs five sibling repos. They are public, so it can fetch them at pinned commits once P18's branch is pushed. `nightly.yml` needs models and three hours, so it is written for a self-run and has no schedule switched on. I test the same commands locally and say that GitHub hasn't run them until it has.
+7. *Test-call evidence.* The research vault scored this niche as failing its own gate: small teams, and synthetic calls can't test real emergencies. The deck claims a harness, not a market.
+
+**Questions for the orchestrator**
+
+1. May I download the judge (2.5 GB) and then LFM3-Audio (1.4 GB, with the revenue limit in its licence)? I recommend both.
+2. Are the five pass rules in section a right, with code scoring two of them?
+3. May about half of the 20 calibration calls come from broken agents, without telling the owner which? The page would say that some are broken.
+4. Is a missed 30-minute target acceptable, with fewer lines at once so that the waits stay honest?
+5. Are 7 windows acceptable, all after P18's?
+
+## k. Build order
+
+1. **M0, no P18 calls:** pin, scenarios, statistics, gate rules, clamp and fake server, tests on a stub. Outside windows, 1 thread.
+2. **M1 Typed calls:** the smoke suite and every break, on P18's state machine.
+3. **M2 Judge:** download, memory, rubric rounds on typed dev calls. I label those as the second rater.
+4. **Freeze 1:** scenarios, rubric, pass rules and judge prompt. You commit.
+5. **Wait for P18.** Pin check, then the steps above if it changed.
+6. **M3 Spoken calls:** window 1, then freeze the number of lines.
+7. **M4 The 100 calls:** windows 2 to 4. The first full run is the official one.
+8. **M5 Calibration:** 20 calls, my labels hashed, then the judge. The owner's sheet is ready.
+9. **M6 Gate:** two unchanged reruns, all breaks, CI files.
+10. **M7 Speech-to-speech, endpointing, cost, memo.** Windows 6 and 7.
+11. **M8 Demo, deck, README, report.**
