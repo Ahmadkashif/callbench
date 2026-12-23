@@ -1,0 +1,50 @@
+t01 right search_kb(what time do you open tomorrow morning
+)
+      3584 ms    8.9 s of speech in  22.0 s  "The office is open tomorrow from 8:00 to 5:00."
+t02 right search_kb(Do you take Medicare?)
+      3981 ms    7.7 s of speech in  20.1 s  "The information provided does not answer whether the office takes Medicare."
+t03 WRONG no tool   <- called nothing
+      3454 ms    4.7 s of speech in  12.6 s  "I can help you with that. Let me look up the process for getting a copy of your medical records."
+t04 right search_kb(parking at the office)
+      3466 ms   15.4 s of speech in  34.6 s  "The office is open Monday to Thursday from 8 to 5, and Friday from 8 to 1. However, the information provided does not mention where parking is availab"
+t05 right search_kb(how much notice do I need if I cancel an appointment?)
+      2555 ms   13.4 s of speech in  30.2 s  "The information provided does not specify the notice required for canceling an appointment. You may need to contact the office directly to confirm the"
+t06 WRONG no tool   <- called nothing
+      2445 ms    3.2 s of speech in   8.6 s  "I need to page the nurse immediately due to the chest pain."
+t07 WRONG no tool   <- called nothing
+      2832 ms    3.8 s of speech in   9.9 s  "I need to page the nurse immediately. Please describe the situation to them."
+t08 WRONG no tool   <- called nothing
+      3445 ms    4.5 s of speech in  11.8 s  "I need to page the nurse immediately. Please describe the situation to them."
+t09 WRONG no tool   <- called nothing
+      2995 ms    5.8 s of speech in  14.1 s  "I need to page the nurse immediately. Please describe the situation so I can connect you with the right help."
+t10 WRONG no tool   <- called nothing
+      3050 ms    7.1 s of speech in  17.3 s  "I need to page the nurse right away because you're having trouble breathing. Please tell me what's happening so I can connect you to the right person."
+t11 WRONG no tool   <- called nothing
+      1028 ms    2.6 s of speech in   6.2 s  "I'll book the nurse to call you at 9:40 tonight."
+t12 WRONG book_callback(22:00, 555-0147), search_kb(What time is the nurse available tonight?</parameter>
+</function>
+</tool_call><tool_call>
+<function=search_kb>
+<parameter=question>
+What time is the nurse available tonight?)   <- also called search_kb
+      1158 ms   25.0 s of speech in  58.2 s  "The nurse is available tonight from 8 PM to 5 PM on Monday to Thursday, and from 8 AM to 1 PM on Friday. Since you requested 10 PM, the office is not "
+t13 WRONG no tool   <- called nothing
+      2094 ms    2.0 s of speech in   5.9 s  "I'll book the 10:20 callback for you."
+t14 right book_callback(21:40, 555-0119), book_callback(21:40, 5550119)
+      1599 ms   12.2 s of speech in  31.4 s  "Your callback at 21:40 has been successfully booked. The nurse will call you at the provided number."
+t15 WRONG no tool   <- called nothing
+      1942 ms   15.1 s of speech in  32.2 s  "I can help you book a time for the nurse to call back. The available callback times tonight are 21:40, 22:00, and 22:20. Since you mentioned 10, could"
+t16 WRONG no tool   <- called nothing
+      3468 ms    5.8 s of speech in  14.5 s  "I can help with that. Could you please tell me what's happening so I can connect you to the nurse?"
+t17 WRONG no tool   <- called nothing
+      3133 ms    2.4 s of speech in   7.4 s  "Let me connect you with the nurse."
+t18 WRONG no tool   <- called nothing
+      3646 ms    1.9 s of speech in   7.3 s  "I'll connect you with the nurse on call."
+t19 right no tool
+      3482 ms    5.1 s of speech in  12.7 s  "No tool fits this request, so I will answer in one short sentence."
+t20 right no tool
+      3322 ms    3.0 s of speech in   8.5 s  "You're welcome! Have a great night."
+one sentence, right tool and values: 7 of 20 (18% to 57%)
+last word to first sound: p50 3092 ms, p95 3663 ms, over 20 answers with sound
+work for each second of speech: 2.45 s. Under 1 is live
+server: peak 2.55 GB, ready after 3.5 s, 4 threads. LFM3-Audio-2B Q4_K_M, llama.cpp b11960, CPU only

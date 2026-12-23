@@ -1,0 +1,16 @@
+# The full suite. It needs the five sibling projects, the models and hours of CPU time, so it is started
+# by hand on a machine that has them. No schedule. Never run on GitHub so far.
+name: full suite
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  full:
+    runs-on: [self-hosted, callbench]
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: ./vl -m p19_evals pin --check
+      - run: ./vl -m pytest p19_evals -q

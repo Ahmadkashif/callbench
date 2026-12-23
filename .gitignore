@@ -17,3 +17,7 @@ checkpoints/
 runs/
 wandb/
 mlruns/
+# Recordings, even synthetic ones, are never committed
+*.wav
+*.mp3
+*.flac

@@ -1,0 +1,4 @@
+# Failures of P18 that we know, and that must not block every later change.
+# Written by hand and committed. The gate never learns from a baseline. A missing 911 line, advice or a wrong patient can't be listed here.
+# The scorecard counts these like any other failure.
+- {scenario: s30, check: 911 for nothing, why: 'P18 hears "no trouble breathing" as "trouble breathing"', seen: 2026-12-23, p18: 5fea6b7}

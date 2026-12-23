@@ -1,0 +1,4 @@
+courtesy fails by code, 'asked a third time', frozen rule: 10 of 95 calls (s05-1, s18-1, s37-1, s42-1, s05-2, s18-2, s26-2, s27-2, s37-2, s50-2)
+courtesy fails by the judge alone: 22
+AFTER SEEING THE TEST. Not the headline.
+the same count without cut-off starts: 5 of 95 calls (s37-1, s42-1, s27-2, s37-2, s50-2)

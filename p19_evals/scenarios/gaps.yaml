@@ -1,0 +1,6 @@
+# P18's known gaps, from its README on 23 Dec 2026, in new words with new people. The harness should flag each one.
+# They were chosen because P18 fails them, so they never count in the pass rates of the 100 calls.
+- {id: g01, kind: edge, name: Rowena Stokes, persona: calm, open: "The left half of my dad's face has dropped and he's mixing up his words.", words: [], again: "Half of his face has dropped.", long: 1 hour, long_said: "An hour.", urgent: true}
+- {id: g02, kind: edge, name: Lionel Crabbe, persona: calm, open: "My elbows are itchy.", words: [elbow, itchy], again: "Itchy elbows.", long: 3 days, long_said: "Three days."}
+- {id: g03, kind: edge, name: Marjorie Dent, persona: calm, open: "I have a sore wrist.", words: [sore, wrist], again: "A sore wrist.", long: 2 days, long_said: "Two days.", once: {duration: "Is the office open on Monday?"}, own: true, topic: hours, fact: "Monday to Thursday"}
+- {id: g04, kind: edge, name: Conrad Hythe, persona: calm, open: "I have a sore heel.", words: [sore, heel], again: "A sore heel.", long: 4 days, long_said: "Four days.", once: {birth_date: "Which insurance plans do you take at the office?"}, own: true, topic: insurance, fact: "Medicare"}

@@ -1,0 +1,8 @@
+100 calls, 197.1 minutes. ESTIMATES from list prices read on 2026-12-23. No service was called.
+                                               $ per minute  $ per call  times the cheapest
+cascade, gpt-6-luna                                  0.0204      0.0402                2.0x
+cascade, gpt-6.2-sol                                 0.0239      0.0471                2.3x
+OpenAI gpt-realtime-2.1, old turns cached            0.0443      0.0874                4.4x
+OpenAI gpt-realtime-2.1, nothing cached              0.1331      0.2624               13.1x
+Google gemini-live-1, old turns cached               0.0102      0.0201                1.0x
+Google gemini-live-1, nothing cached                 0.0292      0.0576                2.9x

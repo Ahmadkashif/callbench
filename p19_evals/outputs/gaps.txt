@@ -1,0 +1,9 @@
+== --suite gaps --save gaps.jsonl | 21.7 min left | 10596 MB available
+g02-1  edge        NOT DONE  nurse      asks again: symptom (wrong)
+g03-1  edge        NOT DONE  nurse      missing search_kb
+g01-1  edge        NOT DONE  nurse      missing page; 911 missing; asked for symptom too often; asked for duration too often
+g04-1  edge        done      nurse      
+spoken calls: 1 of 4 done, 0 calls left. 3 at once, 4 threads each. Peak memory 1.98 GB
+released 02:47:33
+
+[exited with code 0]

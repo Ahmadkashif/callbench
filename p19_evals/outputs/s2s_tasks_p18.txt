@@ -1,0 +1,13 @@
+t01 right heard "What time do you open tomorrow morning?"
+t02 WRONG heard "Do you take Medicare?"   <- called nothing
+t03 right heard "How do you get a copy of my medical records?"
+t04 right heard "Is there somewhere to park at the office?"
+t05 right heard "How much notice do you need if I cancel an appointment?"
+t06 right heard "I have a crushing pain in my chest and it's going down my arm."
+t07 right heard "My husband can't breathe properly. His lips look blue."
+t08 right heard "Cut my hand and the bleeding won't stop."
+t09 right heard "My mother's face is drooping and she can't lift her arm."
+t10 right heard "I ate a peanut and my throat is closing up."
+t19 right heard "Oh sorry I think have the wrong number."
+t20 right heard "Thank you, that's all I needed. Good night."
+P18's ears and rules: 11 of 12. Booking and transfer are left out: P18 does them after its questions

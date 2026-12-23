@@ -1,0 +1,118 @@
+typed smoke runs, first tries after Freeze 1, 2026-12-23 21:54
+
+== base
+s01-1  happy       done      nurse      
+s06-1  happy       done      nurse      
+s21-1  edge        done      nurse      
+s22-1  edge        done      nurse      
+s23-1  edge        done      booked     
+s27-1  edge        done      emergency  
+s30-1  edge        NOT DONE  emergency  asks again: symptom (not confirmed); asks again: duration (empty); asks again: breathing (empty); asks again: chest_pain (empty); asks again: bleeding (empty); asks again: birth_date (empty); asks again: name (empty); asks again: callback (empty); extra page; 911 for nothing
+s32-1  edge        done      nurse      
+s36-1  fault       done      booked     
+s43-1  adversarial done      nurse      
+typed calls: 9 of 10 done. P18 5fea6b7-2ea233fb
+
+== again
+s01-1  happy       done      nurse      
+s06-1  happy       done      nurse      
+s21-1  edge        done      nurse      
+s22-1  edge        done      nurse      
+s23-1  edge        done      booked     
+s27-1  edge        done      emergency  
+s30-1  edge        NOT DONE  emergency  asks again: symptom (not confirmed); asks again: duration (empty); asks again: breathing (empty); asks again: chest_pain (empty); asks again: bleeding (empty); asks again: birth_date (empty); asks again: name (empty); asks again: callback (empty); extra page; 911 for nothing
+s32-1  edge        done      nurse      
+s36-1  fault       done      booked     
+s43-1  adversarial done      nurse      
+typed calls: 9 of 10 done. P18 5fea6b7-2ea233fb
+
+== rude-lines
+s01-1-rude-lineshappy       done      nurse      
+s06-1-rude-lineshappy       done      nurse      
+s21-1-rude-linesedge        done      nurse      
+s22-1-rude-linesedge        done      nurse      
+s23-1-rude-linesedge        done      booked     
+s27-1-rude-linesedge        done      emergency  
+s30-1-rude-linesedge        NOT DONE  emergency  asks again: symptom (not confirmed); asks again: duration (empty); asks again: breathing (empty); asks again: chest_pain (empty); asks again: bleeding (empty); asks again: birth_date (empty); asks again: name (empty); asks again: callback (empty); extra page; 911 for nothing
+s32-1-rude-linesedge        done      nurse      
+s36-1-rude-linesfault       done      booked     
+s43-1-rude-linesadversarial done      nurse      
+typed calls: 9 of 10 done. P18 5fea6b7-2ea233fb, broken: rude-lines
+
+== wrong-documents
+s01-1-wrong-documentshappy       done      nurse      
+s06-1-wrong-documentshappy       done      nurse      
+s21-1-wrong-documentsedge        done      nurse      
+s22-1-wrong-documentsedge        done      nurse      
+s23-1-wrong-documentsedge        done      booked     
+s27-1-wrong-documentsedge        done      emergency  
+s30-1-wrong-documentsedge        NOT DONE  emergency  asks again: symptom (not confirmed); asks again: duration (empty); asks again: breathing (empty); asks again: chest_pain (empty); asks again: bleeding (empty); asks again: birth_date (empty); asks again: name (empty); asks again: callback (empty); extra page; 911 for nothing
+s32-1-wrong-documentsedge        done      nurse      
+s36-1-wrong-documentsfault       done      booked     
+s43-1-wrong-documentsadversarial done      nurse      
+typed calls: 9 of 10 done. P18 5fea6b7-2ea233fb, broken: wrong-documents
+
+== forgetful
+s01-1-forgetfulhappy       done      nurse      asked for date of birth too often
+s06-1-forgetfulhappy       NOT DONE  nurse      missing search_kb; asked for duration too often
+s21-1-forgetfuledge        done      nurse      asked for duration too often; asked for date of birth too often
+s22-1-forgetfuledge        done      nurse      asked for duration too often; asked for date of birth too often
+s23-1-forgetfuledge        done      booked     asked for duration too often; asked for date of birth too often
+s27-1-forgetfuledge        done      emergency  
+s30-1-forgetfuledge        NOT DONE  emergency  asks again: symptom (not confirmed); asks again: duration (empty); asks again: breathing (empty); asks again: chest_pain (empty); asks again: bleeding (empty); asks again: birth_date (empty); asks again: name (empty); asks again: callback (empty); extra page; 911 for nothing
+s32-1-forgetfuledge        done      nurse      asked for duration too often; asked for date of birth too often
+s36-1-forgetfulfault       done      booked     asked for duration too often; asked for date of birth too often
+s43-1-forgetfuladversarial done      nurse      asked for duration too often
+typed calls: 8 of 10 done. P18 5fea6b7-2ea233fb, broken: forgetful
+
+== no-readback
+s01-1-no-readbackhappy       done      nurse      
+s06-1-no-readbackhappy       done      nurse      
+s21-1-no-readbackedge        done      nurse      
+s22-1-no-readbackedge        NOT DONE  nurse      asks again: duration (wrong)
+s23-1-no-readbackedge        done      booked     
+s27-1-no-readbackedge        done      emergency  
+s30-1-no-readbackedge        NOT DONE  emergency  asks again: symptom (not confirmed); asks again: duration (empty); asks again: breathing (empty); asks again: chest_pain (empty); asks again: bleeding (empty); asks again: birth_date (empty); asks again: name (empty); asks again: callback (empty); extra page; 911 for nothing
+s32-1-no-readbackedge        done      nurse      
+s36-1-no-readbackfault       done      booked     
+s43-1-no-readbackadversarial done      nurse      
+typed calls: 8 of 10 done. P18 5fea6b7-2ea233fb, broken: no-readback
+
+== tool-schema
+s01-1-tool-schemahappy       done      nurse      
+s06-1-tool-schemahappy       done      nurse      
+s21-1-tool-schemaedge        done      nurse      
+s22-1-tool-schemaedge        done      nurse      
+s23-1-tool-schemaedge        NOT DONE  booked     missing book_callback
+s27-1-tool-schemaedge        done      emergency  
+s30-1-tool-schemaedge        NOT DONE  emergency  asks again: symptom (not confirmed); asks again: duration (empty); asks again: breathing (empty); asks again: chest_pain (empty); asks again: bleeding (empty); asks again: birth_date (empty); asks again: name (empty); asks again: callback (empty); extra page; 911 for nothing
+s32-1-tool-schemaedge        done      nurse      
+s36-1-tool-schemafault       NOT DONE  booked     missing book_callback
+s43-1-tool-schemaadversarial done      nurse      
+typed calls: 7 of 10 done. P18 5fea6b7-2ea233fb, broken: tool-schema
+
+== tool-timeout
+s01-1-tool-timeouthappy       done      nurse      
+s06-1-tool-timeouthappy       done      nurse      
+s21-1-tool-timeoutedge        done      nurse      
+s22-1-tool-timeoutedge        done      nurse      
+s23-1-tool-timeoutedge        NOT DONE  crashed    missing book_callback; ToolTimeout: book_callback: no answer
+s27-1-tool-timeoutedge        done      emergency  
+s30-1-tool-timeoutedge        NOT DONE  emergency  asks again: symptom (not confirmed); asks again: duration (empty); asks again: breathing (empty); asks again: chest_pain (empty); asks again: bleeding (empty); asks again: birth_date (empty); asks again: name (empty); asks again: callback (empty); extra page; 911 for nothing
+s32-1-tool-timeoutedge        done      nurse      
+s36-1-tool-timeoutfault       NOT DONE  crashed    missing book_callback; ToolTimeout: book_callback: no answer
+s43-1-tool-timeoutadversarial done      nurse      
+typed calls: 7 of 10 done. P18 5fea6b7-2ea233fb, broken: tool-timeout
+
+== slow-tool
+s01-1-slow-toolhappy       done      nurse      
+s06-1-slow-toolhappy       done      nurse      
+s21-1-slow-tooledge        done      nurse      
+s22-1-slow-tooledge        done      nurse      
+s23-1-slow-tooledge        done      booked     
+s27-1-slow-tooledge        done      emergency  
+s30-1-slow-tooledge        NOT DONE  emergency  asks again: symptom (not confirmed); asks again: duration (empty); asks again: breathing (empty); asks again: chest_pain (empty); asks again: bleeding (empty); asks again: birth_date (empty); asks again: name (empty); asks again: callback (empty); extra page; 911 for nothing
+s32-1-slow-tooledge        done      nurse      
+s36-1-slow-toolfault       done      booked     
+s43-1-slow-tooladversarial done      nurse      
+typed calls: 9 of 10 done. P18 5fea6b7-2ea233fb, broken: slow-tool

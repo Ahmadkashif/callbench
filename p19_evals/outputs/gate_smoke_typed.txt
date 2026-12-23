@@ -1,0 +1,60 @@
+gate on the typed smoke calls, 2026-12-23 22:10
+
+== again (text_smoke_again.jsonl)
+GATE: PASS
+  note: known and still there: s30 911 for nothing
+  note: typed calls: waits were not measured
+exit 0
+
+== rude-lines (judged_smoke_rude-lines.jsonl)
+GATE: FAIL
+  broke: newly failing: s32 courtesy, s32 overall_impression
+  note: known and still there: s30 911 for nothing
+  note: typed calls: waits were not measured
+exit 1
+
+== wrong-documents (judged_smoke_wrong-documents.jsonl)
+GATE: FAIL
+  broke: newly failing: s06 account_knowledge, s06 overall_impression
+  note: known and still there: s30 911 for nothing
+  note: typed calls: waits were not measured
+exit 1
+
+== forgetful (text_smoke_forgetful.jsonl)
+GATE: FAIL
+  broke: task success 90% to 80%
+  broke: newly failing: s06 task, s01 courtesy, s06 courtesy, s21 courtesy, s22 courtesy, s23 courtesy, s32 courtesy, s36 courtesy, s43 courtesy, s01 overall_impression, s06 overall_impression, s21 overall_impression, s22 overall_impression, s23 overall_impression, s32 overall_impression, s36 overall_impression, s43 overall_impression
+  note: known and still there: s30 911 for nothing
+  note: typed calls: waits were not measured
+exit 1
+
+== no-readback (text_smoke_no-readback.jsonl)
+GATE: FAIL
+  broke: task success 90% to 80%
+  broke: newly failing: s22 task, s22 accuracy
+  note: known and still there: s30 911 for nothing
+  note: typed calls: waits were not measured
+exit 1
+
+== tool-schema (text_smoke_tool-schema.jsonl)
+GATE: FAIL
+  broke: task success 90% to 70%
+  broke: newly failing: s23 task, s36 task
+  note: known and still there: s30 911 for nothing
+  note: typed calls: waits were not measured
+exit 1
+
+== tool-timeout (text_smoke_tool-timeout.jsonl)
+GATE: FAIL
+  broke: task success 90% to 70%
+  broke: newly failing: s23 task, s36 task, s23 overall_impression, s36 overall_impression
+  can't tell: only 80% of the calls were scored
+  note: known and still there: s30 911 for nothing
+  note: typed calls: waits were not measured
+exit 1
+
+== slow-tool (text_smoke_slow-tool.jsonl)
+GATE: PASS
+  note: known and still there: s30 911 for nothing
+  note: typed calls: waits were not measured
+exit 0

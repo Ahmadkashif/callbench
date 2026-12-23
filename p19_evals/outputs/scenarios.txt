@@ -1,0 +1,4 @@
+dev           10 calls  7df684bedb46  3 happy, 3 edge, 2 fault, 1 adversarial, 1 acoustic. With a question about the practice: 3
+test          50 calls  6f2858d4878b  20 happy, 15 edge, 7 fault, 5 adversarial, 3 acoustic. With a question about the practice: 13
+calibration   20 calls  b768baa5e583  12 happy, 6 edge, 1 adversarial, 1 acoustic. With a question about the practice: 15
+gaps           4 calls  e0dac3fc6019  4 edge. With a question about the practice: 2

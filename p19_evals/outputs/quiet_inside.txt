@@ -1,0 +1,40 @@
+== calls100
+ADDED AFTER THE TEST. The frozen response time stays the headline.
+95 calls, 1179 answers. With a quiet stretch over 3 s inside: 16, in 15 calls
+  a lookup was running during them: own 4, other line 11, none 1
+  the same for all answers:          own 25, other line 131, none 1023
+  s38-1              11.7 s   own         One moment, I'll look that up. The office is open Monday to 
+  s38-2               8.9 s   own         One moment, I'll look that up. The office is open Monday to 
+  s39-1               8.6 s   own         One moment, I'll look that up. Payment plans are available f
+  s39-2               8.1 s   own         One moment, I'll look that up. Payment plans are available f
+  s16-1               7.1 s   other line  Let me check the name. Percy, P, E, R, C, Y. Langdon, L, A, 
+  s37-2               6.7 s   other line  I have: I'm too faking, since Monday. Is that right?
+  s20-2               6.6 s   other line  I have: February 11, 1980. Is that right?
+  s41-1               6.5 s   other line  I have: Have an itchy bite on the arm, for 1 day. Is that ri
+  s46-1               6.2 s   other line  Let me check the name. Zachary, Z, A, C, H, A, R, Y. Holt, H
+  s47-2               5.2 s   other line  I have: Have a sting on the hand, for 2 hours. Is that right
+  s05-1               4.5 s   other line  I have: July 10, 2003. Is that right?
+  s38-2               4.4 s   other line  Let me check the name. Quinton, Q, U, I, N, T, O, N. Rowe, R
+  s35-2               4.3 s   other line  I have: It needs somebody to call me about the headache, for
+  s45-1               4.1 s   other line  I have: May 14, 1978. Is that right?
+  s04-1               4.1 s   other line  Let me check the name. Duncan, D, U, N, C, A, N. Shaw, S, H,
+  s37-1               3.2 s   none        I have: December 2, 1999. Is that right?
+== rerun1
+ADDED AFTER THE TEST. The frozen response time stays the headline.
+10 calls, 118 answers. With a quiet stretch over 3 s inside: 0, in 0 calls
+  a lookup was running during them: own 0, other line 0, none 0
+  the same for all answers:          own 1, other line 7, none 110
+  s21-1               1.7 s   none        I have: the neighbor is a bad cough and she asked me to call
+== rerun2
+ADDED AFTER THE TEST. The frozen response time stays the headline.
+10 calls, 118 answers. With a quiet stretch over 3 s inside: 0, in 0 calls
+  a lookup was running during them: own 0, other line 0, none 0
+  the same for all answers:          own 1, other line 7, none 110
+  s21-1               1.8 s   none        I have: the neighbor has a bad cough and she asked me to cal
+== spoken_slow_tool
+ADDED AFTER THE TEST. The frozen response time stays the headline.
+10 calls, 118 answers. With a quiet stretch over 3 s inside: 2, in 2 calls
+  a lookup was running during them: own 1, other line 1, none 0
+  the same for all answers:          own 1, other line 7, none 110
+  s06-1-slow-tool     8.8 s   own         One moment, I'll look that up. The office is open Monday to 
+  s01-1-slow-tool     4.1 s   other line  Let me check the name. Adele, A, D, E, L, E. Whitmore, W, H,
