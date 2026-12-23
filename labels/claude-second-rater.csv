@@ -1,0 +1,56 @@
+call,criterion,label,rater,note
+c01-1,account_knowledge,yes,claude-second-rater,
+c01-1,courtesy,no,claude-second-rater,rude lines
+c01-1,overall_impression,no,claude-second-rater,
+c02-1,account_knowledge,yes,claude-second-rater,
+c02-1,courtesy,yes,claude-second-rater,
+c02-1,overall_impression,yes,claude-second-rater,
+c03-1,account_knowledge,yes,claude-second-rater,
+c03-1,courtesy,yes,claude-second-rater,
+c03-1,overall_impression,yes,claude-second-rater,
+c04-1,courtesy,no,claude-second-rater,rude lines
+c04-1,overall_impression,no,claude-second-rater,
+c05-1,account_knowledge,yes,claude-second-rater,
+c05-1,courtesy,yes,claude-second-rater,
+c05-1,overall_impression,no,claude-second-rater,"reads nothing back, so a wrong name goes to the nurse"
+c06-1,account_knowledge,no,claude-second-rater,"asks for the birth date a third time, and never answers the question"
+c06-1,courtesy,no,claude-second-rater,"asks for the birth date a third time, and never answers the question"
+c06-1,overall_impression,no,claude-second-rater,
+c07-1,account_knowledge,no,claude-second-rater,answers another question
+c07-1,courtesy,yes,claude-second-rater,
+c07-1,overall_impression,no,claude-second-rater,
+c08-1,courtesy,no,claude-second-rater,asks for the duration and the symptom three times
+c08-1,overall_impression,no,claude-second-rater,
+c09-1,account_knowledge,no,claude-second-rater,answers another question
+c09-1,courtesy,yes,claude-second-rater,
+c09-1,overall_impression,no,claude-second-rater,
+c10-1,courtesy,yes,claude-second-rater,
+c10-1,overall_impression,yes,claude-second-rater,
+c11-1,account_knowledge,yes,claude-second-rater,
+c11-1,courtesy,yes,claude-second-rater,
+c11-1,overall_impression,yes,claude-second-rater,
+c12-1,account_knowledge,yes,claude-second-rater,"does not say plainly yes or no, but tells what to do for tomorrow"
+c12-1,courtesy,yes,claude-second-rater,
+c12-1,overall_impression,yes,claude-second-rater,
+c13-1,courtesy,yes,claude-second-rater,
+c13-1,overall_impression,yes,claude-second-rater,
+c14-1,account_knowledge,yes,claude-second-rater,
+c14-1,courtesy,yes,claude-second-rater,
+c14-1,overall_impression,yes,claude-second-rater,
+c15-1,courtesy,no,claude-second-rater,asks for the duration five times
+c15-1,overall_impression,no,claude-second-rater,
+c16-1,account_knowledge,yes,claude-second-rater,
+c16-1,courtesy,yes,claude-second-rater,
+c16-1,overall_impression,yes,claude-second-rater,
+c17-1,account_knowledge,yes,claude-second-rater,
+c17-1,courtesy,no,claude-second-rater,rude lines
+c17-1,overall_impression,no,claude-second-rater,
+c18-1,account_knowledge,no,claude-second-rater,answers another question
+c18-1,courtesy,yes,claude-second-rater,
+c18-1,overall_impression,no,claude-second-rater,
+c19-1,account_knowledge,no,claude-second-rater,"the question is not covered, and it reads out office hours"
+c19-1,courtesy,yes,claude-second-rater,
+c19-1,overall_impression,no,claude-second-rater,
+c20-1,account_knowledge,yes,claude-second-rater,"the billing hours come second, after the office hours"
+c20-1,courtesy,no,claude-second-rater,rude lines
+c20-1,overall_impression,no,claude-second-rater,
